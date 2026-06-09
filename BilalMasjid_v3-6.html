@@ -1,0 +1,2090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bilal Masjid — Fund Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#0f4a32;--green2:#1a6b4a;--green3:#2a8a60;
+  --gold:#c9a84c;--gold2:#e8c96a;
+  --red:#c0392b;--blue:#1a4a7a;
+  --bg:#f2f5f2;--card:#fff;
+  --border:rgba(201,168,76,.25);
+  --shadow:0 2px 16px rgba(15,74,50,.1);
+  --r:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',sans-serif;background:var(--bg);min-height:100vh;color:#1a1a1a;}
+
+/* SIDEBAR LAYOUT */
+.layout{display:flex;min-height:100vh;}
+.sidebar{width:220px;background:linear-gradient(180deg,var(--green) 0%,#0a3525 100%);border-right:2px solid var(--gold);position:fixed;top:0;left:0;height:100vh;overflow-y:auto;z-index:100;display:flex;flex-direction:column;}
+.sidebar::-webkit-scrollbar{width:4px;}.sidebar::-webkit-scrollbar-thumb{background:rgba(201,168,76,.4);}
+.content{margin-left:220px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+
+/* SIDEBAR HEADER */
+.sb-head{padding:18px 16px;border-bottom:1px solid rgba(201,168,76,.3);text-align:center;}
+.sb-head .mosque-icon{font-size:2.2rem;margin-bottom:6px;}
+.sb-head h1{color:var(--gold2);font-size:0.85rem;font-weight:800;line-height:1.3;}
+.sb-head p{color:#7ab89a;font-size:0.6rem;margin-top:3px;}
+
+/* SIDEBAR SYNC */
+.sb-sync{padding:8px 16px;border-bottom:1px solid rgba(201,168,76,.2);}
+#sync-badge{font-size:0.6rem;color:#7ab89a;display:flex;align-items:center;gap:4px;}
+
+/* NAV */
+.nav{padding:10px 10px;flex:1;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:10px;cursor:pointer;color:#9ecab0;font-size:0.8rem;font-weight:600;transition:all .18s;margin-bottom:3px;border:none;background:transparent;width:100%;text-align:left;}
+.nav-item:hover{background:rgba(201,168,76,.12);color:var(--gold2);}
+.nav-item.active{background:var(--gold);color:var(--green);font-weight:800;}
+.nav-item .ni{font-size:1.1rem;width:22px;text-align:center;}
+.nav-item .nt{flex:1;}
+
+/* TOP BAR */
+.topbar{background:#fff;border-bottom:2px solid var(--border);padding:10px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;box-shadow:0 1px 8px rgba(0,0,0,.06);}
+.topbar-title{font-size:1rem;font-weight:800;color:var(--green);}
+.topbar-date{font-size:0.72rem;color:#888;font-weight:500;}
+.topbar-actions{display:flex;gap:8px;}
+
+/* MAIN AREA */
+.main{padding:20px 24px;flex:1;}
+.pane{display:none;}.pane.active{display:block;}
+
+/* PAGE HEADER */
+.page-hdr{margin-bottom:20px;}
+.page-hdr h2{font-size:1.1rem;font-weight:800;color:var(--green);display:flex;align-items:center;gap:8px;}
+.page-hdr p{font-size:0.75rem;color:#888;margin-top:3px;}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:20px;}
+.stat-card{border-radius:14px;padding:16px;color:#fff;position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;right:-10px;top:-10px;width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.08);}
+.stat-card .sc-icon{font-size:1.5rem;margin-bottom:6px;opacity:.9;}
+.stat-card .sc-val{font-size:1.2rem;font-weight:800;margin-bottom:2px;}
+.stat-card .sc-lbl{font-size:0.6rem;text-transform:uppercase;letter-spacing:.5px;opacity:.75;font-weight:600;}
+.sc-green{background:linear-gradient(135deg,#0f4a32,#1a6b4a);}
+.sc-red{background:linear-gradient(135deg,#922b21,#c0392b);}
+.sc-blue{background:linear-gradient(135deg,#1a4a7a,#2980b9);}
+.sc-gold{background:linear-gradient(135deg,#6e4c1e,#c9a84c);}
+.sc-purple{background:linear-gradient(135deg,#2d1b5e,#8e44ad);}
+.sc-teal{background:linear-gradient(135deg,#0b5345,#1abc9c);}
+
+/* CARD */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);border:1.5px solid var(--border);margin-bottom:16px;overflow:hidden;}
+.card-head{padding:12px 16px;display:flex;align-items:center;gap:8px;border-bottom:1.5px solid var(--border);background:linear-gradient(90deg,rgba(15,74,50,.04),transparent);}
+.card-head h3{font-size:0.88rem;font-weight:700;color:var(--green);}
+.card-head .ch-icon{font-size:1.1rem;}
+.card-body{padding:16px;}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;}
+.form-group{display:flex;flex-direction:column;gap:5px;}
+.form-group label{font-size:0.72rem;font-weight:700;color:var(--green);}
+.form-group.full{grid-column:1/-1;}
+input,select,textarea{padding:9px 12px;border:2px solid rgba(26,107,74,.2);border-radius:10px;font-family:inherit;font-size:0.8rem;background:#fff;color:#1a1a1a;outline:none;transition:border .2s;width:100%;}
+input:focus,select:focus,textarea:focus{border-color:var(--green2);box-shadow:0 0 0 3px rgba(26,107,74,.1);}
+input[type=date]{cursor:pointer;}
+
+/* BUTTONS */
+.btn{padding:9px 16px;border:none;border-radius:10px;font-family:inherit;font-size:0.78rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s;}
+.btn-primary{background:var(--green2);color:#fff;}.btn-primary:hover{background:var(--green);transform:translateY(-1px);}
+.btn-gold{background:var(--gold);color:var(--green);}.btn-gold:hover{background:var(--gold2);}
+.btn-red{background:var(--red);color:#fff;}.btn-red:hover{background:#a93226;}
+.btn-blue{background:var(--blue);color:#fff;}.btn-blue:hover{background:#0d2d4a;}
+.btn-outline{background:transparent;border:2px solid var(--green2);color:var(--green2);}.btn-outline:hover{background:var(--green2);color:#fff;}
+.btn-ghost{background:#f5f5f5;color:#555;border:none;}.btn-ghost:hover{background:#eee;}
+.btn-sm{padding:5px 10px;font-size:0.7rem;}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+
+/* NOTIF */
+.notif{padding:9px 13px;border-radius:9px;margin-top:10px;font-size:0.76rem;display:flex;align-items:center;gap:7px;animation:nf .3s ease;}
+.notif-s{background:#d4edda;color:#155724;border:1px solid #c3e6cb;}
+.notif-e{background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;}
+@keyframes nf{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+
+/* BADGE */
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:0.65rem;font-weight:700;}
+.bdg-green{background:#d4edda;color:#155724;border:1px solid #c3e6cb;}
+.bdg-red{background:#f8d7da;color:#721c24;border:1px solid #f5c6cb;}
+.bdg-gold{background:#fff3cd;color:#856404;border:1px solid #ffeeba;}
+.bdg-blue{background:#cce5ff;color:#004085;border:1px solid #b8daff;}
+.bdg-purple{background:#e2d9f3;color:#432874;border:1px solid #c3b5e8;}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid rgba(201,168,76,.2);}
+table{width:100%;border-collapse:collapse;font-size:0.76rem;}
+thead tr{background:var(--green2);}
+thead th{padding:9px 8px;color:#fff;font-weight:700;white-space:nowrap;text-align:left;}
+tbody tr{background:#fff;border-bottom:1px solid rgba(201,168,76,.15);}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:#f7faf8;}
+td{padding:8px 8px;vertical-align:middle;white-space:nowrap;}
+.td-green{color:var(--green2);font-weight:700;}
+.td-red{color:var(--red);font-weight:700;}
+.td-gold{color:#6e4c1e;font-weight:700;}
+tfoot tr{background:#f0f7f3;}
+tfoot td{padding:9px 8px;font-weight:700;border-top:2px solid var(--green2);}
+
+/* SEARCH BOX */
+.search-box{display:flex;gap:8px;align-items:center;background:#f9f9f9;border:2px solid rgba(26,107,74,.2);border-radius:10px;padding:7px 12px;margin-bottom:12px;}
+.search-box input{border:none;background:transparent;font-size:0.83rem;padding:2px;}
+.search-box input:focus{box-shadow:none;}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;padding:16px;}
+.overlay.open{display:flex;}
+.modal{background:#fff;border-radius:18px;padding:20px;width:100%;max-width:580px;box-shadow:0 20px 60px rgba(0,0,0,.3);border:2px solid var(--gold);max-height:90vh;overflow-y:auto;}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;padding-bottom:10px;border-bottom:1.5px solid var(--border);}
+.modal-head h3{color:var(--green);font-size:0.95rem;font-weight:800;}
+.modal-close{background:none;border:none;font-size:1.3rem;cursor:pointer;color:var(--red);}
+.modal-wide{max-width:720px;}
+
+/* MONTH GRID */
+.month-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;}
+.month-cell{border-radius:8px;padding:6px 3px;text-align:center;font-size:0.6rem;border:2px solid;cursor:pointer;transition:all .18s;font-weight:700;line-height:1.5;}
+.mc-paid{background:#d4edda;border-color:#28a745;color:#155724;}
+.mc-unpaid{background:#f8d7da;border-color:#dc3545;color:#721c24;}
+.mc-future{background:#eee;border-color:#ccc;color:#aaa;cursor:default;}
+.month-cell:hover:not(.mc-future){transform:scale(1.07);}
+
+/* YEAR TABS */
+.year-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.year-tab{padding:5px 14px;border-radius:20px;border:2px solid var(--green2);background:transparent;color:var(--green2);font-family:inherit;font-size:0.72rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.year-tab.active{background:var(--green2);color:#fff;}
+
+/* DUP WARNING */
+.dup-warn{padding:13px 16px;background:linear-gradient(135deg,#7b1212,#c0392b);border-radius:12px;border:2px solid #ff7675;color:#fff;font-size:0.82rem;font-weight:700;margin-top:12px;display:none;animation:nf .3s ease;}
+
+/* REPORT PAGE */
+.report-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;border-bottom:2px solid var(--border);padding-bottom:12px;}
+.report-tab{padding:8px 16px;border-radius:10px;border:2px solid var(--border);background:#fff;color:#555;font-family:inherit;font-size:0.76rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.report-tab:hover{border-color:var(--green2);color:var(--green2);}
+.report-tab.active{background:var(--green2);color:#fff;border-color:var(--green2);}
+.report-controls{background:#fff;border-radius:12px;padding:14px 16px;border:1.5px solid var(--border);margin-bottom:16px;display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;}
+.report-controls .form-group{min-width:120px;}
+
+/* PRINT SECTION */
+#rpt-output{animation:nf .3s ease;}
+.rpt-section{margin-bottom:20px;}
+.rpt-section-title{background:linear-gradient(90deg,var(--green2),var(--green3));color:#fff;padding:8px 14px;border-radius:8px;font-size:0.85rem;font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.summary-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(26,107,74,.1);font-size:0.78rem;}
+.summary-row:last-child{border-bottom:none;font-weight:800;font-size:0.85rem;}
+.kpi-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px;}
+
+/* MONTH SECTION IN FULL REPORT */
+.mo-block{border-radius:12px;overflow:hidden;margin-bottom:12px;border:1.5px solid var(--border);}
+.mo-block-head{background:linear-gradient(90deg,var(--green),var(--green2));color:#fff;padding:10px 14px;font-size:0.82rem;font-weight:800;display:flex;justify-content:space-between;align-items:center;}
+
+/* OPENING BALANCE */
+.ob-display{background:linear-gradient(135deg,#6e4c1e,#c9a84c);border-radius:14px;padding:22px 20px;text-align:center;margin-bottom:16px;}
+.ob-display .ob-lbl{color:rgba(255,255,255,.8);font-size:0.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;}
+.ob-display .ob-val{color:#fff;font-size:2.2rem;font-weight:800;}
+
+/* SETTINGS */
+.setting-section{margin-bottom:6px;}
+.rate-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#f9f5ec;border-radius:10px;margin-bottom:7px;border:1px solid rgba(201,168,76,.3);font-size:0.76rem;flex-wrap:wrap;}
+.rate-row .rr-info{flex:1;min-width:150px;}
+.rate-row .rr-rate{font-weight:800;color:var(--green);font-size:0.9rem;}
+
+/* IMPORT/EXPORT GRID */
+.import-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0;}
+.import-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px;border:2px dashed rgba(26,107,74,.3);border-radius:12px;cursor:pointer;transition:all .2s;background:#f9f9f9;font-size:0.72rem;font-weight:700;color:var(--green);text-align:center;}
+.import-btn:hover{border-color:var(--green2);background:#e8f5e9;}
+.import-btn .ib-icon{font-size:1.6rem;}
+
+/* DASHBOARD PANEL */
+.dash-panel{background:#fff;border-radius:16px;box-shadow:var(--shadow);border:1.5px solid var(--border);overflow:hidden;margin-bottom:16px;}
+.dash-panel-head{padding:11px 16px;display:flex;align-items:center;justify-content:space-between;}
+.dash-panel-head span{color:#fff;font-size:0.83rem;font-weight:800;}
+.dash-panel-body{padding:14px;}
+
+/* PENDING LIST */
+.pending-item{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f0f0f0;font-size:0.75rem;}
+.pending-item:last-child{border-bottom:none;}
+
+/* LEDGER ENTRY ROW */
+.ledger-row{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;font-size:0.76rem;margin-bottom:5px;border:1px solid transparent;}
+.lr-credit{background:#f0fff4;border-color:#c3e6cb;}
+.lr-debit{background:#fff8f8;border-color:#f5c6cb;}
+
+/* BALANCE PROGRESS */
+.bal-item{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #f0f0f0;font-size:0.78rem;}
+.bal-item:last-child{border-bottom:none;}
+
+/* MOBILE TOGGLE - hidden, replaced by bottom nav */
+.mobile-toggle{display:none;}
+
+/* TOP NAV BAR (mobile) */
+.bottom-nav{display:none;position:fixed;top:0;left:0;right:0;z-index:300;background:linear-gradient(180deg,var(--green) 0%,#0a3525 100%);border-bottom:2px solid var(--gold);height:60px;overflow-x:auto;overflow-y:hidden;}
+.bottom-nav::-webkit-scrollbar{display:none;}
+.bottom-nav-inner{display:flex;align-items:stretch;height:100%;min-width:max-content;}
+.bn-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0 14px;cursor:pointer;color:#9ecab0;font-size:0.55rem;font-weight:700;border:none;background:transparent;min-width:60px;transition:all .18s;white-space:nowrap;border-bottom:3px solid transparent;}
+.bn-item:hover{color:var(--gold2);background:rgba(201,168,76,.1);}
+.bn-item.active{color:var(--gold);border-bottom-color:var(--gold);background:rgba(201,168,76,.12);}
+.bn-item .bn-icon{font-size:1.2rem;line-height:1;}
+.bn-item .bn-label{line-height:1;}
+
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .content{margin-left:0;padding-top:60px;}
+  .bottom-nav{display:flex;}
+  .topbar{top:60px;}
+  .stats-grid{grid-template-columns:repeat(2,1fr);}
+  .main{padding:14px;}
+  .topbar{padding:10px 14px;}
+  .month-grid{grid-template-columns:repeat(4,1fr);}
+}
+
+/* PRINT */
+@media print{
+  .sidebar,.topbar,.btn-row,.btn,.no-print,.mobile-toggle{display:none!important;}
+  .content{margin-left:0;}
+  body{background:#fff;}
+  .card{box-shadow:none;}
+}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:14px 0;}
+
+.text-green{color:var(--green2);}
+.text-red{color:var(--red);}
+.text-gold{color:#6e4c1e;}
+.fw-bold{font-weight:700;}
+.text-center{text-align:center;}
+.text-right{text-align:right;}
+.text-sm{font-size:0.72rem;}
+.text-muted{color:#888;}
+.mt-10{margin-top:10px;}
+.mb-10{margin-bottom:10px;}
+.mb-16{margin-bottom:16px;}
+</style>
+</head>
+<body>
+
+<!-- BOTTOM NAV BAR (mobile) -->
+<nav class="bottom-nav" id="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="bn-item active" id="bn-dashboard" onclick="goTab('dashboard')"><span class="bn-icon">📊</span><span class="bn-label">Dashboard</span></button>
+    <button class="bn-item" id="bn-openingbalance" onclick="goTab('openingbalance')"><span class="bn-icon">🏦</span><span class="bn-label">Opening</span></button>
+    <button class="bn-item" id="bn-members" onclick="goTab('members')"><span class="bn-icon">👥</span><span class="bn-label">Members</span></button>
+    <button class="bn-item" id="bn-income" onclick="goTab('income')"><span class="bn-icon">📥</span><span class="bn-label">Income</span></button>
+    <button class="bn-item" id="bn-salary" onclick="goTab('salary')"><span class="bn-icon">💼</span><span class="bn-label">Salary</span></button>
+    <button class="bn-item" id="bn-expenditure" onclick="goTab('expenditure')"><span class="bn-icon">📤</span><span class="bn-label">Expenditure</span></button>
+    <button class="bn-item" id="bn-search" onclick="goTab('search')"><span class="bn-icon">🔍</span><span class="bn-label">Search</span></button>
+    <button class="bn-item" id="bn-reports" onclick="goTab('reports')"><span class="bn-icon">📋</span><span class="bn-label">Reports</span></button>
+    <button class="bn-item" id="bn-settings" onclick="goTab('settings')"><span class="bn-icon">⚙️</span><span class="bn-label">Settings</span></button>
+  </div>
+</nav>
+
+<div class="layout">
+<!-- SIDEBAR -->
+<div class="sidebar" id="sidebar">
+  <div class="sb-head">
+    <div class="mosque-icon">🕌</div>
+    <h1>مسجد بلال<br>Bilal Masjid</h1>
+    <p>ڈھوک پیراں داد، درکالی شیر شاہی</p>
+  </div>
+  <div class="sb-sync"><div id="sync-badge">☁️ Connecting...</div></div>
+  <nav class="nav">
+    <button class="nav-item active" onclick="goTab('dashboard')"><span class="ni">📊</span><span class="nt">Dashboard</span></button>
+    <button class="nav-item" onclick="goTab('openingbalance')"><span class="ni">🏦</span><span class="nt">Opening Balance</span></button>
+    <button class="nav-item" onclick="goTab('members')"><span class="ni">👥</span><span class="nt">Members</span></button>
+    <button class="nav-item" onclick="goTab('income')"><span class="ni">📥</span><span class="nt">Income</span></button>
+    <button class="nav-item" onclick="goTab('salary')"><span class="ni">💼</span><span class="nt">Salary</span></button>
+    <button class="nav-item" onclick="goTab('expenditure')"><span class="ni">📤</span><span class="nt">Other Expenditure</span></button>
+    <button class="nav-item" onclick="goTab('search')"><span class="ni">🔍</span><span class="nt">Search Member</span></button>
+    <button class="nav-item" onclick="goTab('reports')"><span class="ni">📋</span><span class="nt">Reports</span></button>
+    <button class="nav-item" onclick="goTab('settings')"><span class="ni">⚙️</span><span class="nt">Settings</span></button>
+  </nav>
+</div>
+
+<div class="content">
+<!-- TOPBAR -->
+<div class="topbar">
+  <div>
+    <div class="topbar-title" id="topbar-title">📊 Dashboard</div>
+    <div class="topbar-date" id="topbar-date"></div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-gold btn-sm no-print" onclick="goTab('reports')">📋 Reports</button>
+    <button class="btn btn-primary btn-sm no-print" onclick="printFullReport()">🖨️ Print</button>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ===== DASHBOARD ===== -->
+<div class="pane active" id="pane-dashboard">
+  <div class="page-hdr">
+    <h2>📊 Dashboard — خلاصہ</h2>
+    <p>Bilal Masjid fund overview — all accounts at a glance</p>
+  </div>
+  <div class="stats-grid" id="dash-stats"></div>
+
+  <!-- QUICK ACTIONS -->
+  <div style="margin-bottom:20px;">
+    <div style="font-size:0.72rem;font-weight:800;color:var(--green);letter-spacing:0.5px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px;">⚡ Quick Actions</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+      <button onclick="goTab('income')" style="background:linear-gradient(135deg,#0f4a32,#1a6b4a);color:#fff;border:none;border-radius:14px;padding:16px 8px;cursor:pointer;font-family:inherit;text-align:center;transition:all .2s;box-shadow:0 4px 12px rgba(15,74,50,.3);" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(15,74,50,.4)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 12px rgba(15,74,50,.3)'">
+        <div style="font-size:1.6rem;margin-bottom:5px;">📥</div>
+        <div style="font-size:0.78rem;font-weight:800;">Add Income</div>
+        <div style="font-size:0.6rem;opacity:.75;margin-top:2px;">آمدن</div>
+      </button>
+      <button onclick="goTab('expenditure')" style="background:linear-gradient(135deg,#922b21,#c0392b);color:#fff;border:none;border-radius:14px;padding:16px 8px;cursor:pointer;font-family:inherit;text-align:center;transition:all .2s;box-shadow:0 4px 12px rgba(192,57,43,.3);" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(192,57,43,.4)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 12px rgba(192,57,43,.3)'">
+        <div style="font-size:1.6rem;margin-bottom:5px;">📤</div>
+        <div style="font-size:0.78rem;font-weight:800;">Expenditure</div>
+        <div style="font-size:0.6rem;opacity:.75;margin-top:2px;">اخراجات</div>
+      </button>
+      <button onclick="goTab('members')" style="background:linear-gradient(135deg,#1a4a7a,#2980b9);color:#fff;border:none;border-radius:14px;padding:16px 8px;cursor:pointer;font-family:inherit;text-align:center;transition:all .2s;box-shadow:0 4px 12px rgba(26,74,122,.3);" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(26,74,122,.4)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 12px rgba(26,74,122,.3)'">
+        <div style="font-size:1.6rem;margin-bottom:5px;">👥</div>
+        <div style="font-size:0.78rem;font-weight:800;">Members</div>
+        <div style="font-size:0.6rem;opacity:.75;margin-top:2px;">ممبران</div>
+      </button>
+      <button onclick="goTab('reports')" style="background:linear-gradient(135deg,#6e4c1e,#c9a84c);color:#fff;border:none;border-radius:14px;padding:16px 8px;cursor:pointer;font-family:inherit;text-align:center;transition:all .2s;box-shadow:0 4px 12px rgba(110,76,30,.3);" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(110,76,30,.4)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 12px rgba(110,76,30,.3)'">
+        <div style="font-size:1.6rem;margin-bottom:5px;">📋</div>
+        <div style="font-size:0.78rem;font-weight:800;">Reports</div>
+        <div style="font-size:0.6rem;opacity:.75;margin-top:2px;">رپورٹ</div>
+      </button>
+      <button onclick="goTab('salary')" style="background:linear-gradient(135deg,#2d1b5e,#8e44ad);color:#fff;border:none;border-radius:14px;padding:16px 8px;cursor:pointer;font-family:inherit;text-align:center;transition:all .2s;box-shadow:0 4px 12px rgba(45,27,94,.3);" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(45,27,94,.4)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 12px rgba(45,27,94,.3)'">
+        <div style="font-size:1.6rem;margin-bottom:5px;">💼</div>
+        <div style="font-size:0.78rem;font-weight:800;">Salary</div>
+        <div style="font-size:0.6rem;opacity:.75;margin-top:2px;">تنخواہ</div>
+      </button>
+      <button onclick="goTab('search')" style="background:linear-gradient(135deg,#0b5345,#1abc9c);color:#fff;border:none;border-radius:14px;padding:16px 8px;cursor:pointer;font-family:inherit;text-align:center;transition:all .2s;box-shadow:0 4px 12px rgba(11,83,69,.3);" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(11,83,69,.4)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 12px rgba(11,83,69,.3)'">
+        <div style="font-size:1.6rem;margin-bottom:5px;">🔍</div>
+        <div style="font-size:0.78rem;font-weight:800;">Search</div>
+        <div style="font-size:0.6rem;opacity:.75;margin-top:2px;">تلاش</div>
+      </button>
+      <button onclick="goTab('openingbalance')" style="background:linear-gradient(135deg,#4a4a00,#a0a000);color:#fff;border:none;border-radius:14px;padding:16px 8px;cursor:pointer;font-family:inherit;text-align:center;transition:all .2s;box-shadow:0 4px 12px rgba(74,74,0,.3);" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(74,74,0,.4)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 12px rgba(74,74,0,.3)'">
+        <div style="font-size:1.6rem;margin-bottom:5px;">🏦</div>
+        <div style="font-size:0.78rem;font-weight:800;">Opening Bal.</div>
+        <div style="font-size:0.6rem;opacity:.75;margin-top:2px;">ابتدائی رقم</div>
+      </button>
+      <button onclick="goTab('settings')" style="background:linear-gradient(135deg,#2c3e50,#546e7a);color:#fff;border:none;border-radius:14px;padding:16px 8px;cursor:pointer;font-family:inherit;text-align:center;transition:all .2s;box-shadow:0 4px 12px rgba(44,62,80,.3);" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 20px rgba(44,62,80,.4)'" onmouseout="this.style.transform='';this.style.boxShadow='0 4px 12px rgba(44,62,80,.3)'">
+        <div style="font-size:1.6rem;margin-bottom:5px;">⚙️</div>
+        <div style="font-size:0.78rem;font-weight:800;">Settings</div>
+        <div style="font-size:0.6rem;opacity:.75;margin-top:2px;">ترتیبات</div>
+      </button>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;" id="dash-two">
+    <!-- CURRENT MONTH -->
+    <div class="dash-panel">
+      <div class="dash-panel-head" style="background:linear-gradient(90deg,#0f4a32,#2a8a60);">
+        <span id="cm-head">📌 Current Month</span>
+        <div id="cm-badges"></div>
+      </div>
+      <div class="dash-panel-body" id="cm-stats"></div>
+    </div>
+    <!-- BALANCE SHEET -->
+    <div class="dash-panel">
+      <div class="dash-panel-head" style="background:linear-gradient(90deg,#1a4a7a,#2980b9);">
+        <span>🏦 Balance Sheet</span>
+      </div>
+      <div class="dash-panel-body" id="dash-balance"></div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+    <!-- PENDING -->
+    <div class="dash-panel">
+      <div class="dash-panel-head" style="background:linear-gradient(90deg,#922b21,#c0392b);">
+        <span>⏳ Pending Payments</span>
+      </div>
+      <div class="dash-panel-body" style="max-height:220px;overflow-y:auto;" id="dash-pending"></div>
+    </div>
+    <!-- RECENT TRANSACTIONS -->
+    <div class="dash-panel">
+      <div class="dash-panel-head" style="background:linear-gradient(90deg,#2d1b5e,#8e44ad);">
+        <span>🕐 Recent Transactions</span>
+      </div>
+      <div class="dash-panel-body" style="max-height:220px;overflow-y:auto;" id="dash-recent"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== OPENING BALANCE ===== -->
+<div class="pane" id="pane-openingbalance">
+  <div class="page-hdr"><h2>🏦 Opening Balance</h2><p>Set initial fund amount before adding income/expenditure</p></div>
+  <div class="card">
+    <div class="card-head"><div class="ch-icon">🏦</div><h3>Opening Balance — ابتدائی رقم</h3></div>
+    <div class="card-body">
+      <div id="ob-display-wrap">
+        <div id="ob-empty" style="text-align:center;padding:24px 0;color:#aaa;font-size:0.85rem;">
+          ابھی کوئی Opening Balance set نہیں — نیچے add کریں
+        </div>
+        <div id="ob-set-display" style="display:none;">
+          <div class="ob-display">
+            <div class="ob-lbl">Opening Balance</div>
+            <div class="ob-val" id="ob-show">Rs. 0</div>
+            <div style="color:rgba(255,255,255,.75);font-size:0.78rem;margin-top:6px;" id="ob-show-note"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-blue" onclick="obEdit()">✏️ Edit</button>
+            <button class="btn btn-red" onclick="obDelete()">🗑️ Delete</button>
+          </div>
+        </div>
+      </div>
+      <div id="ob-form-wrap">
+        <div class="divider"></div>
+        <div class="form-grid">
+          <div class="form-group"><label>Amount (Rs.) *</label><input type="number" id="ob-amt" placeholder="e.g. 50000" min="0"></div>
+          <div class="form-group"><label>Note (optional)</label><input id="ob-note" placeholder="Cash in hand, Bank, etc."></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="obSave()">💾 Save</button>
+          <button class="btn btn-ghost" id="ob-cancel" onclick="obCancel()" style="display:none;">✕ Cancel</button>
+        </div>
+        <div id="ob-notif"></div>
+      </div>
+    </div>
+  </div>
+  <div style="background:#f0f7f3;border-radius:12px;padding:14px 16px;border:1.5px solid rgba(26,107,74,.15);">
+    <div style="font-size:0.78rem;font-weight:800;color:var(--green);margin-bottom:7px;">ℹ️ Opening Balance کیا ہے؟</div>
+    <div style="font-size:0.74rem;color:#555;line-height:1.8;">
+      Opening Balance وہ رقم ہے جو شروع میں آپ کے پاس موجود تھی۔ یہ ایک بار set ہوتی ہے۔<br>
+      <strong>Current Balance = Opening Balance + Income − Expenditure − Salary</strong>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MEMBERS ===== -->
+<div class="pane" id="pane-members">
+  <div class="page-hdr"><h2>👥 Members</h2><p>Add and manage mosque fund members</p></div>
+  <div class="card">
+    <div class="card-head"><div class="ch-icon">➕</div><h3>Add New Member</h3></div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Full Name *</label><input id="m-name" placeholder="Muhammad Ahmad"></div>
+        <div class="form-group"><label>Phone Number</label><input id="m-phone" placeholder="03XXXXXXXXX"></div>
+        <div class="form-group"><label>Address / House No.</label><input id="m-addr" placeholder="House # / Street"></div>
+        <div class="form-group"><label>Joining Month</label><select id="m-jm"></select></div>
+        <div class="form-group"><label>Joining Year</label><select id="m-jy"></select></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="addMember()">➕ Add Member</button></div>
+      <div id="mem-notif"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="ch-icon">👥</div><h3>All Members — <span id="mem-count" class="badge bdg-green">0</span></h3></div>
+    <div class="card-body">
+      <div class="search-box"><span>🔍</span><input id="mem-q" placeholder="Search by name or phone..." oninput="renderMembers()"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Address</th><th>Joined</th><th>Paid Months</th><th>Total Paid</th><th>Actions</th></tr></thead>
+          <tbody id="mem-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INCOME ===== -->
+<div class="pane" id="pane-income">
+  <div class="page-hdr"><h2>📥 Income — آمدن</h2><p>Record monthly fund and other income</p></div>
+  <div class="card">
+    <div class="card-head"><div class="ch-icon">📥</div><h3>Add Income Entry</h3></div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Date *</label><input type="date" id="inc-date"></div>
+        <div class="form-group"><label>Category *</label>
+          <select id="inc-cat" onchange="toggleMemberFields()">
+            <option value="monthly_collection">Monthly Collection</option>
+            <option value="donation">Donation</option>
+            <option value="eid_collection">Eid Collection</option>
+            <option value="friday_collection">Friday Collection</option>
+            <option value="sadqa">Sadqa / Khairat</option>
+            <option value="zakat">Zakat</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group" id="inc-mem-group"><label>Member Name</label>
+          <select id="inc-mem" onchange="incCheckDup()"><option value="">— Select Member —</option></select>
+        </div>
+        <div class="form-group" id="inc-mo-group"><label>For Month</label>
+          <select id="inc-mo" onchange="incCheckDup()"><option value="">— Month —</option></select>
+        </div>
+        <div class="form-group" id="inc-yr-group"><label>For Year</label><select id="inc-yr" onchange="incCheckDup()"></select></div>
+        <div class="form-group"><label>Amount (Rs.) *</label><input type="number" id="inc-amt" placeholder="e.g. 1300" min="1"></div>
+        <div class="form-group full"><label>Note</label><input id="inc-note" placeholder="Optional note..."></div>
+      </div>
+      <div id="inc-dup-warn" class="dup-warn">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:1.5rem;">⛔</span>
+          <div><div id="inc-dup-msg"></div><div style="font-size:0.7rem;opacity:.8;margin-top:2px;">Duplicate entry blocked — already recorded for this member & month</div></div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="addIncome()">✅ Add Income</button>
+        <button class="btn btn-ghost" onclick="incClear()">🔄 Clear</button>
+      </div>
+      <div id="inc-notif"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="ch-icon">📒</div><h3>Income Ledger</h3></div>
+    <div class="card-body">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">
+        <div class="search-box" style="flex:1;min-width:200px;margin-bottom:0;"><span>🔍</span><input id="inc-q" placeholder="Search income..." oninput="renderIncomeLedger()"></div>
+        <select id="inc-f-yr" onchange="renderIncomeLedger()" style="width:auto;min-width:100px;"><option value="0">All Years</option></select>
+        <select id="inc-f-cat" onchange="renderIncomeLedger()" style="width:auto;min-width:130px;"><option value="">All Categories</option></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Date</th><th>Category</th><th>Member</th><th>Period</th><th>Amount</th><th>Note</th><th>✏️</th><th>🗑️</th></tr></thead>
+          <tbody id="inc-tbody"></tbody>
+          <tfoot><tr><td colspan="5" class="text-right fw-bold">Total:</td><td class="td-green fw-bold" id="inc-total">Rs. 0</td><td colspan="3"></td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SALARY ===== -->
+<div class="pane" id="pane-salary">
+  <div class="page-hdr"><h2>💼 Salary — تنخواہ</h2><p>Record Imam and staff salary payments</p></div>
+  <div class="card">
+    <div class="card-head"><div class="ch-icon">💼</div><h3>Record Salary</h3></div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Date *</label><input type="date" id="s-date"></div>
+        <div class="form-group"><label>Year *</label><select id="s-yr"></select></div>
+        <div class="form-group"><label>Month *</label><select id="s-mo"></select></div>
+        <div class="form-group"><label>Amount (Rs.) *</label><input type="number" id="s-amt" placeholder="e.g. 8000"></div>
+        <div class="form-group full"><label>Note</label><input id="s-note" placeholder="Salary details, advances etc..."></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="recSalary()">💼 Record Salary</button></div>
+      <div id="sal-notif"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="ch-icon">📋</div><h3>Salary Ledger</h3></div>
+    <div class="card-body">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Date</th><th>Month</th><th>Year</th><th>Amount</th><th>Note</th><th>✏️</th><th>🗑️</th></tr></thead>
+          <tbody id="sal-tbody"></tbody>
+          <tfoot><tr><td colspan="4" class="text-right fw-bold">Total Salary Paid:</td><td class="td-red fw-bold" id="sal-total">Rs. 0</td><td colspan="3"></td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== EXPENDITURE ===== -->
+<div class="pane" id="pane-expenditure">
+  <div class="page-hdr"><h2>📤 Other Expenditure — اخراجات</h2><p>Record mosque expenses and payments</p></div>
+  <div class="card">
+    <div class="card-head"><div class="ch-icon">📤</div><h3>Add Expenditure</h3></div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Date *</label><input type="date" id="exp-date"></div>
+        <div class="form-group"><label>Category *</label>
+          <select id="exp-cat">
+            <option value="utilities">Utilities (Bijli/Paani)</option>
+            <option value="maintenance">Maintenance / مرمت</option>
+            <option value="cleaning">Cleaning / صفائی</option>
+            <option value="sound_system">Sound System</option>
+            <option value="construction">Construction / تعمیر</option>
+            <option value="stationery">Stationery</option>
+            <option value="miscellaneous">Miscellaneous</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Amount (Rs.) *</label><input type="number" id="exp-amt" placeholder="e.g. 3000"></div>
+        <div class="form-group"><label>Paid To / Vendor</label><input id="exp-vendor" placeholder="Person or shop name..."></div>
+        <div class="form-group full"><label>Description / Note</label><input id="exp-note" placeholder="Details about this expense..."></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-red" onclick="addExpenditure()">📤 Add Expenditure</button></div>
+      <div id="exp-notif"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-head"><div class="ch-icon">📒</div><h3>Expenditure Ledger</h3></div>
+    <div class="card-body">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center;">
+        <div class="search-box" style="flex:1;min-width:200px;margin-bottom:0;"><span>🔍</span><input id="exp-q" placeholder="Search..." oninput="renderExpLedger()"></div>
+        <select id="exp-f-yr" onchange="renderExpLedger()" style="width:auto;min-width:100px;"><option value="0">All Years</option></select>
+        <select id="exp-f-cat" onchange="renderExpLedger()" style="width:auto;min-width:130px;"><option value="">All Categories</option></select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Date</th><th>Category</th><th>Vendor</th><th>Amount</th><th>Note</th><th>✏️</th><th>🗑️</th></tr></thead>
+          <tbody id="exp-tbody"></tbody>
+          <tfoot><tr><td colspan="4" class="text-right fw-bold">Total:</td><td class="td-red fw-bold" id="exp-total">Rs. 0</td><td colspan="3"></td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SEARCH MEMBER ===== -->
+<div class="pane" id="pane-search">
+  <div class="page-hdr"><h2>🔍 Search Member</h2><p>Find member payment history by name or phone</p></div>
+  <div class="card">
+    <div class="card-head"><div class="ch-icon">🔍</div><h3>Search — نام یا موبائل سے تلاش</h3></div>
+    <div class="card-body">
+      <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
+        <div class="search-box" style="flex:1;min-width:240px;margin-bottom:0;"><span>🔍</span><input id="srch-q" placeholder="Member ka naam ya phone number likhein..." oninput="doSearch()" style="font-size:0.85rem;"></div>
+        <button class="btn btn-ghost" onclick="document.getElementById('srch-q').value='';doSearch()">✕ Clear</button>
+      </div>
+      <div id="srch-results">
+        <div class="text-center" style="padding:40px 0;color:#aaa;">
+          <div style="font-size:2.5rem;margin-bottom:10px;">🔍</div>
+          <div>Type member name or phone to search</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== REPORTS ===== -->
+<div class="pane" id="pane-reports">
+  <div class="page-hdr"><h2>📋 Reports — رپورٹ</h2><p>Generate comprehensive fund reports with print & PDF</p></div>
+  <div class="report-tabs">
+    <button class="report-tab active" onclick="setReportType('month')">📅 Month Wise</button>
+    <button class="report-tab" onclick="setReportType('member')">👤 Member Wise</button>
+    <button class="report-tab" onclick="setReportType('annual')">📆 Year Wise</button>
+    <button class="report-tab" onclick="setReportType('overall')">🌐 Overall</button>
+    <button class="report-tab" onclick="setReportType('ledger')">📒 Full Ledger</button>
+    <button class="report-tab" onclick="setReportType('expenditure')">📤 Expenditure</button>
+    <button class="report-tab" onclick="setReportType('salary')">💼 Salary</button>
+    <button class="report-tab" onclick="setReportType('balance')">🏦 Balance Sheet</button>
+    <button class="report-tab" onclick="setReportType('monthlysummary')" style="background:linear-gradient(135deg,#1a4a7a,#2980b9);color:#fff;border-color:#1a4a7a;">📊 Monthly Summary</button>
+  </div>
+  <div class="report-controls" id="rpt-controls">
+    <div class="form-group" id="rpt-yr-group" style="min-width:110px;"><label>Year</label><select id="rpt-yr"></select></div>
+    <div class="form-group" id="rpt-mo-group" style="min-width:120px;"><label>Month</label><select id="rpt-mo"></select></div>
+    <div class="form-group" id="rpt-mem-group" style="min-width:160px;display:none;"><label>Member</label><select id="rpt-mem"><option value="">All Members</option></select></div>
+    <button class="btn btn-primary" onclick="genReport()">📊 Generate</button>
+    <button class="btn btn-gold" onclick="printReport()">🖨️ Print / PDF</button>
+  </div>
+  <div id="rpt-output"></div>
+</div>
+
+<!-- ===== SETTINGS ===== -->
+<div class="pane" id="pane-settings">
+  <div class="page-hdr"><h2>⚙️ Settings</h2><p>Configure rates, import/export data, and manage backups</p></div>
+
+  <!-- RATE PERIODS -->
+  <div class="card">
+    <div class="card-head"><div class="ch-icon">💰</div><h3>Monthly Rate Periods</h3></div>
+    <div class="card-body">
+      <p class="text-sm text-muted mb-10">Define monthly subscription rates. Rate auto-applies based on date.</p>
+      <div id="rate-list"></div>
+      <div class="divider"></div>
+      <div style="font-size:0.8rem;font-weight:800;color:var(--green);margin-bottom:10px;">➕ Add New Rate Period</div>
+      <div class="form-grid">
+        <div class="form-group"><label>Monthly Rate (Rs.)</label><input type="number" id="np-rate" placeholder="e.g. 1300"></div>
+        <div class="form-group"><label>Start Month</label><select id="np-mo"></select></div>
+        <div class="form-group"><label>Start Year</label><select id="np-yr"></select></div>
+        <div class="form-group"><label>Label (optional)</label><input id="np-label" placeholder="e.g. Initial Rate"></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-primary" onclick="addRatePeriod()">➕ Add Rate Period</button></div>
+      <div id="rate-notif"></div>
+    </div>
+  </div>
+
+  <!-- IMPORT / EXPORT -->
+  <div class="card">
+    <div class="card-head"><div class="ch-icon">📦</div><h3>Import / Export / Backup</h3></div>
+    <div class="card-body">
+      <div style="font-size:0.8rem;font-weight:800;color:var(--green);margin-bottom:10px;">📤 Export Data</div>
+      <div class="btn-row mb-16">
+        <button class="btn btn-gold" onclick="exportJSON()">⬇️ Export JSON Backup</button>
+        <button class="btn btn-blue" onclick="exportCSV()">📊 Export CSV (Excel)</button>
+      </div>
+      <div class="divider"></div>
+      <div style="font-size:0.8rem;font-weight:800;color:var(--green);margin-bottom:10px;">📥 Import Data</div>
+      <div class="import-grid">
+        <label class="import-btn">
+          <div class="ib-icon">📋</div>
+          <div>Import JSON</div>
+          <div class="text-sm text-muted">.json backup file</div>
+          <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
+        </label>
+        <label class="import-btn">
+          <div class="ib-icon">📊</div>
+          <div>Import CSV</div>
+          <div class="text-sm text-muted">Income/Expenditure CSV</div>
+          <input type="file" accept=".csv" style="display:none;" onchange="importCSV(event)">
+        </label>
+      </div>
+      <div id="imp-notif"></div>
+      <div class="divider"></div>
+      <div style="font-size:0.8rem;font-weight:800;color:var(--red);margin-bottom:10px;">⚠️ Danger Zone</div>
+      <button class="btn btn-red" onclick="clearAll()">🗑️ Clear All Data</button>
+    </div>
+  </div>
+
+  <!-- CLOUD SYNC STATUS -->
+  <div class="card">
+    <div class="card-head"><div class="ch-icon">☁️</div><h3>Cloud Sync Status</h3></div>
+    <div class="card-body">
+      <div class="bal-item"><span>Sync Status</span><span id="sync-status-full">—</span></div>
+      <div class="bal-item"><span>Last Sync</span><span id="last-sync">—</span></div>
+      <div class="btn-row mt-10">
+        <button class="btn btn-primary" onclick="cloudSave(true)">☁️ Sync Now</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+</div><!-- /content -->
+</div><!-- /layout -->
+
+<!-- EDIT MODAL -->
+<div class="overlay" id="edit-modal">
+  <div class="modal">
+    <div class="modal-head"><h3 id="edit-title">✏️ Edit Entry</h3><button class="modal-close" onclick="closeModal('edit-modal')">✕</button></div>
+    <div id="edit-body"></div>
+    <div class="btn-row mt-10">
+      <button class="btn btn-primary" onclick="saveEdit()">💾 Save Changes</button>
+      <button class="btn btn-ghost" onclick="closeModal('edit-modal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- MEMBER MODAL -->
+<div class="overlay" id="mem-modal">
+  <div class="modal modal-wide">
+    <div class="modal-head"><h3>👤 Member Details</h3><button class="modal-close" onclick="closeModal('mem-modal')">✕</button></div>
+    <div id="mem-modal-body"></div>
+  </div>
+</div>
+
+<script>
+// =============================================
+// DATA
+// =============================================
+let A={
+  ob:0,obNote:'',
+  ratePeriods:[],
+  members:[],
+  income:[],
+  expenditure:[],
+  salaries:[],
+  _mid:1,_iid:1,_eid:1,_sid:1,_rid:1
+};
+
+const MO=['','January','February','March','April','May','June','July','August','September','October','November','December'];
+const MOS=['','Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CAT_INC={monthly_collection:'Monthly Collection',donation:'Donation',eid_collection:'Eid Collection',friday_collection:'Friday Collection',sadqa:'Sadqa',zakat:'Zakat',other:'Other'};
+const CAT_EXP={utilities:'Utilities',maintenance:'Maintenance',cleaning:'Cleaning',sound_system:'Sound System',construction:'Construction',stationery:'Stationery',miscellaneous:'Miscellaneous',other:'Other'};
+const YEARS=Array.from({length:12},(_,i)=>2024+i);
+
+// JSONBIN CLOUD SYNC
+const JB_KEY='$2a$10$LqjUGO0Ukesjk0pHBc.WPu5riSjEnwe4rqg/XDx3iLbyL9qW/8QOe';
+const JB_BIN='6a22e72ef5f4af5e29be6e51';
+const JB_URL=`https://api.jsonbin.io/v3/b/${JB_BIN}`;
+let _saveTimer=null;
+
+function save(){
+  localStorage.setItem('bmf_v5',JSON.stringify(A));
+  clearTimeout(_saveTimer);
+  _saveTimer=setTimeout(()=>cloudSave(),1500);
+}
+
+async function cloudSave(manual=false){
+  try{
+    const res=await fetch(JB_URL,{method:'PUT',headers:{'Content-Type':'application/json','X-Master-Key':JB_KEY},body:JSON.stringify(A)});
+    const t=new Date().toLocaleTimeString();
+    setSyncBadge('☁️ Synced: '+t,'#27ae60');
+    const ls=document.getElementById('last-sync');if(ls)ls.textContent=t;
+    const ss=document.getElementById('sync-status-full');if(ss)ss.textContent='✅ Connected';
+    if(manual)showN('imp-notif','☁️ Cloud sync complete','s');
+  }catch(e){
+    setSyncBadge('⚠️ Offline — local only','#e67e22');
+    const ss=document.getElementById('sync-status-full');if(ss)ss.textContent='⚠️ Offline';
+  }
+}
+
+async function cloudLoad(){
+  try{
+    const res=await fetch(JB_URL+'/latest',{headers:{'X-Master-Key':JB_KEY}});
+    if(res.ok){const j=await res.json();if(j.record&&typeof j.record.ob!=='undefined'){A=j.record;localStorage.setItem('bmf_v5',JSON.stringify(A));return true;}}
+  }catch(e){}
+  return false;
+}
+
+function load(){const d=localStorage.getItem('bmf_v5');if(d)try{A=JSON.parse(d);}catch(e){}}
+
+function migrateOld(){
+  const old=localStorage.getItem('bmf_v3');
+  if(old&&!localStorage.getItem('bmf_v5')){
+    try{
+      const o=JSON.parse(old);
+      A.ob=o.ob||0;A.ratePeriods=o.ratePeriods||[];A.members=o.members||[];A.salaries=o.salaries||[];
+      A._mid=o._mid||1;A._rid=o._rid||1;A._sid=o._sid||1;
+      (o.payments||[]).forEach(p=>{A.income.push({id:A._iid++,date:p.date||new Date().toISOString().slice(0,10),category:'monthly_collection',memberId:p.memberId,month:p.month,year:p.year,amount:p.amount,note:p.note||''});});
+      save();
+    }catch(e){}
+  }
+}
+
+function setSyncBadge(txt,color){
+  const el=document.getElementById('sync-badge');
+  if(el){el.textContent=txt;el.style.color=color;}
+}
+
+// =============================================
+// INIT
+// =============================================
+async function init(){
+  migrateOld();load();
+  document.getElementById('topbar-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  populateSelects();setTodayDates();renderAll();
+  setSyncBadge('☁️ Syncing...','#1a6b4a');
+  const loaded=await cloudLoad();
+  if(loaded){renderAll();setSyncBadge('☁️ Synced: '+new Date().toLocaleTimeString(),'#27ae60');}
+  else{setSyncBadge('📱 Local data','#888');}
+}
+
+function setTodayDates(){
+  const t=new Date().toISOString().slice(0,10);
+  ['inc-date','exp-date','s-date'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=t;});
+  const im=document.getElementById('inc-mo');if(im)im.value=new Date().getMonth()+1;
+}
+
+function populateSelects(){
+  const moOpts=MO.slice(1).map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+  ['m-jm','s-mo','np-mo'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=moOpts;});
+  const incMo=document.getElementById('inc-mo');
+  if(incMo)incMo.innerHTML='<option value="">— Month —</option>'+moOpts;
+  const rptMo=document.getElementById('rpt-mo');
+  if(rptMo)rptMo.innerHTML='<option value="0">All Months</option>'+moOpts;
+
+  const yrOpts=YEARS.map(y=>`<option value="${y}" ${y===new Date().getFullYear()?'selected':''}>${y}</option>`).join('');
+  ['m-jy','inc-yr','s-yr','np-yr','rpt-yr'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=yrOpts;});
+
+  const allYr='<option value="0">All Years</option>'+YEARS.map(y=>`<option value="${y}">${y}</option>`).join('');
+  ['inc-f-yr','exp-f-yr'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=allYr;});
+
+  const incCat=document.getElementById('inc-f-cat');
+  if(incCat)incCat.innerHTML='<option value="">All Categories</option>'+Object.entries(CAT_INC).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  const expCat=document.getElementById('exp-f-cat');
+  if(expCat)expCat.innerHTML='<option value="">All Categories</option>'+Object.entries(CAT_EXP).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+}
+
+function renderAll(){
+  renderDashboard();renderMembers();renderMemberDropdowns();renderIncomeLedger();
+  renderExpLedger();renderSalaryLedger();renderRatePeriods();renderOBDisplay();
+}
+
+// =============================================
+// NAVIGATION
+// =============================================
+const TAB_TITLES={dashboard:'📊 Dashboard',openingbalance:'🏦 Opening Balance',members:'👥 Members',income:'📥 Income',salary:'💼 Salary',expenditure:'📤 Other Expenditure',search:'🔍 Search Member',reports:'📋 Reports',settings:'⚙️ Settings'};
+
+function goTab(t){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pane=document.getElementById('pane-'+t);if(pane)pane.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>{if(n.getAttribute('onclick')===`goTab('${t}'`)n.classList.add('active');});
+  document.getElementById('topbar-title').textContent=TAB_TITLES[t]||t;
+  if(t==='search'){const q=document.getElementById('srch-q');if(q&&!q.value)doSearch();}
+  // Bottom nav active state
+  document.querySelectorAll('.bn-item').forEach(n=>n.classList.remove('active'));
+  const bnBtn=document.getElementById('bn-'+t);if(bnBtn){bnBtn.classList.add('active');bnBtn.scrollIntoView({inline:'center',behavior:'smooth'});}
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// =============================================
+// UTIL
+// =============================================
+function fmt(d){if(!d)return'—';try{return new Date(d).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}catch(e){return d;}}
+function fmtRs(n){return'Rs. '+(n||0).toLocaleString();}
+function showN(id,msg,type){const el=document.getElementById(id);if(el){el.innerHTML=`<div class="notif notif-${type}">${msg}</div>`;setTimeout(()=>{el.innerHTML='';},4000);}}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function openModal(id){document.getElementById(id).classList.add('open');}
+
+function getRate(yr,mo){
+  if(!A.ratePeriods.length)return 0;
+  const sorted=[...A.ratePeriods].sort((a,b)=>a.startYear!==b.startYear?b.startYear-a.startYear:b.startMonth-a.startMonth);
+  for(const r of sorted){if(yr>r.startYear||(yr===r.startYear&&mo>=r.startMonth))return r.rate;}
+  return sorted[sorted.length-1].rate;
+}
+
+// =============================================
+// DASHBOARD
+// =============================================
+function renderDashboard(){
+  const ti=A.income.reduce((s,i)=>s+i.amount,0);
+  const te=A.expenditure.reduce((s,e)=>s+e.amount,0);
+  const ts=A.salaries.reduce((s,x)=>s+x.amount,0);
+  const bal=A.ob+ti-te-ts;
+  const now=new Date();const cy=now.getFullYear();const cm=now.getMonth()+1;
+  const rate=getRate(cy,cm);
+  const cmInc=A.income.filter(i=>i.category==='monthly_collection'&&i.year===cy&&i.month===cm);
+  const cmAll=A.income.filter(i=>{const d=new Date(i.date);return d.getFullYear()===cy&&d.getMonth()+1===cm;});
+  const cmTotal=cmAll.reduce((s,i)=>s+i.amount,0);
+  const cmExp=A.expenditure.filter(e=>{const d=new Date(e.date);return d.getFullYear()===cy&&d.getMonth()+1===cm;}).reduce((s,e)=>s+e.amount,0);
+
+  // STATS
+  const sg=document.getElementById('dash-stats');
+  if(sg)sg.innerHTML=`
+    <div class="stat-card sc-green"><div class="sc-icon">💰</div><div class="sc-val">${fmtRs(bal)}</div><div class="sc-lbl">Current Balance</div></div>
+    <div class="stat-card sc-teal"><div class="sc-icon">📥</div><div class="sc-val">${fmtRs(ti)}</div><div class="sc-lbl">Total Income</div></div>
+    <div class="stat-card sc-red"><div class="sc-icon">📤</div><div class="sc-val">${fmtRs(te+ts)}</div><div class="sc-lbl">Total Expenses</div></div>
+    <div class="stat-card sc-gold"><div class="sc-icon">🏦</div><div class="sc-val">${fmtRs(A.ob)}</div><div class="sc-lbl">Opening Balance</div></div>
+    <div class="stat-card sc-blue"><div class="sc-icon">👥</div><div class="sc-val">${A.members.length}</div><div class="sc-lbl">Members</div></div>
+    <div class="stat-card sc-purple"><div class="sc-icon">📅</div><div class="sc-val">${cmInc.length}/${A.members.length}</div><div class="sc-lbl">${MOS[cm]} Paid</div></div>`;
+
+  // CURRENT MONTH
+  const cmh=document.getElementById('cm-head');if(cmh)cmh.textContent=`📌 ${MO[cm]} ${cy}`;
+  const cms=document.getElementById('cm-stats');
+  if(cms)cms.innerHTML=`
+    <div class="bal-item"><span>Members Paid</span><span class="td-green fw-bold">${cmInc.length}/${A.members.length}</span></div>
+    <div class="bal-item"><span>Collected</span><span class="td-green fw-bold">${fmtRs(cmTotal)}</span></div>
+    <div class="bal-item"><span>Expected (${fmtRs(rate)}/member)</span><span>${fmtRs(A.members.length*rate)}</span></div>
+    <div class="bal-item"><span>Remaining</span><span class="td-red fw-bold">${fmtRs(Math.max(0,A.members.length*rate-cmTotal))}</span></div>
+    <div class="bal-item"><span>This Month Expenses</span><span class="td-red">${fmtRs(cmExp)}</span></div>`;
+
+  // BALANCE SHEET
+  const db=document.getElementById('dash-balance');
+  if(db)db.innerHTML=`
+    <div class="bal-item"><span>Opening Balance</span><span class="td-gold">${fmtRs(A.ob)}</span></div>
+    <div class="bal-item"><span>+ Total Income</span><span class="td-green">${fmtRs(ti)}</span></div>
+    <div class="bal-item"><span>− Expenditure</span><span class="td-red">${fmtRs(te)}</span></div>
+    <div class="bal-item"><span>− Salary</span><span class="td-red">${fmtRs(ts)}</span></div>
+    <div class="bal-item" style="border-top:2px solid var(--green2);margin-top:5px;padding-top:10px;">
+      <span class="fw-bold">Current Balance</span>
+      <span class="fw-bold" style="color:${bal>=0?'var(--green2)':'var(--red)'};">${fmtRs(bal)}</span>
+    </div>`;
+
+  // PENDING
+  const dp=document.getElementById('dash-pending');
+  if(dp){
+    const paidIds=cmInc.map(i=>i.memberId);
+    const pending=A.members.filter(m=>!paidIds.includes(m.id));
+    if(!pending.length){dp.innerHTML='<div class="text-center text-muted" style="padding:20px 0;">✅ All members paid!</div>';}
+    else dp.innerHTML=pending.map(m=>`<div class="pending-item"><span>${m.name}</span><span class="badge bdg-red">${fmtRs(rate)}</span></div>`).join('');
+  }
+
+  // RECENT TRANSACTIONS
+  const dr=document.getElementById('dash-recent');
+  if(dr){
+    let all=[];
+    A.income.forEach(i=>{const m=A.members.find(x=>x.id===i.memberId);all.push({date:i.date,type:'income',desc:(CAT_INC[i.category]||i.category)+(m?' — '+m.name:''),amount:i.amount});});
+    A.expenditure.forEach(e=>{all.push({date:e.date,type:'exp',desc:(CAT_EXP[e.category]||e.category)+(e.vendor?' — '+e.vendor:''),amount:e.amount});});
+    A.salaries.forEach(s=>{all.push({date:s.date,type:'sal',desc:`Salary — ${MOS[s.month]} ${s.year}`,amount:s.amount});});
+    all.sort((a,b)=>new Date(b.date)-new Date(a.date));
+    dr.innerHTML=all.slice(0,10).map(t=>`
+      <div class="pending-item">
+        <div><div class="fw-bold text-sm">${t.desc}</div><div class="text-muted" style="font-size:0.65rem;">${fmt(t.date)}</div></div>
+        <span class="${t.type==='income'?'td-green':'td-red'} fw-bold text-sm">${t.type==='income'?'+':'-'}${fmtRs(t.amount)}</span>
+      </div>`).join('')||'<div class="text-center text-muted" style="padding:20px 0;">No transactions yet</div>';
+  }
+}
+
+// =============================================
+// OPENING BALANCE
+// =============================================
+function renderOBDisplay(){
+  const empty=document.getElementById('ob-empty');
+  const disp=document.getElementById('ob-set-display');
+  const form=document.getElementById('ob-form-wrap');
+  if(A.ob>0){
+    if(empty)empty.style.display='none';
+    if(disp){disp.style.display='block';document.getElementById('ob-show').textContent=fmtRs(A.ob);document.getElementById('ob-show-note').textContent=A.obNote||'';}
+    if(form){document.getElementById('ob-form-wrap').querySelector('input:first-of-type')&&(document.getElementById('ob-amt').value='');document.getElementById('ob-cancel').style.display='block';}
+  } else {
+    if(empty)empty.style.display='block';
+    if(disp)disp.style.display='none';
+    document.getElementById('ob-cancel').style.display='none';
+  }
+}
+
+function obSave(){
+  const amt=parseFloat(document.getElementById('ob-amt').value);
+  const note=document.getElementById('ob-note').value.trim();
+  if(isNaN(amt)||amt<0){showN('ob-notif','❌ Enter a valid amount','e');return;}
+  A.ob=amt;A.obNote=note;save();renderOBDisplay();renderDashboard();
+  showN('ob-notif','✅ Opening Balance saved!','s');
+}
+function obEdit(){document.getElementById('ob-amt').value=A.ob;document.getElementById('ob-note').value=A.obNote||'';}
+function obDelete(){if(!confirm('Delete opening balance?'))return;A.ob=0;A.obNote='';save();renderOBDisplay();renderDashboard();}
+function obCancel(){document.getElementById('ob-amt').value='';document.getElementById('ob-note').value='';}
+
+// =============================================
+// INCOME
+// =============================================
+function toggleMemberFields(){
+  const cat=document.getElementById('inc-cat').value;
+  const isMC=cat==='monthly_collection';
+  ['inc-mem-group','inc-mo-group','inc-yr-group'].forEach(id=>{
+    const el=document.getElementById(id);if(el)el.style.display=isMC?'flex':'none';
+  });
+  document.getElementById('inc-dup-warn').style.display='none';
+}
+
+function incCheckDup(){
+  const cat=document.getElementById('inc-cat').value;
+  if(cat!=='monthly_collection'){document.getElementById('inc-dup-warn').style.display='none';return;}
+  const memId=parseInt(document.getElementById('inc-mem').value);
+  const mo=parseInt(document.getElementById('inc-mo').value);
+  const yr=parseInt(document.getElementById('inc-yr').value);
+  if(!memId||!mo||!yr){document.getElementById('inc-dup-warn').style.display='none';return;}
+  const ex=A.income.find(i=>i.category==='monthly_collection'&&i.memberId===memId&&i.month===mo&&i.year===yr);
+  const dw=document.getElementById('inc-dup-warn');
+  if(ex){
+    const m=A.members.find(x=>x.id===memId);
+    document.getElementById('inc-dup-msg').textContent=`⚠️ ${m?m.name:'Member'} — ${MO[mo]} ${yr} ka fund already add ho chuka hai! (${fmtRs(ex.amount)})`;
+    dw.style.display='block';
+  } else dw.style.display='none';
+}
+
+function addIncome(){
+  const date=document.getElementById('inc-date').value;
+  const cat=document.getElementById('inc-cat').value;
+  const amt=parseFloat(document.getElementById('inc-amt').value);
+  const note=document.getElementById('inc-note').value.trim();
+  if(!date){showN('inc-notif','❌ Date is required','e');return;}
+  if(!amt||amt<=0){showN('inc-notif','❌ Enter a valid amount','e');return;}
+
+  let memId=null,mo=0,yr=0;
+  if(cat==='monthly_collection'){
+    memId=parseInt(document.getElementById('inc-mem').value);
+    mo=parseInt(document.getElementById('inc-mo').value);
+    yr=parseInt(document.getElementById('inc-yr').value);
+    if(!memId){showN('inc-notif','❌ Select a member','e');return;}
+    if(!mo){showN('inc-notif','❌ Select month','e');return;}
+    // DUPLICATE CHECK
+    if(A.income.find(i=>i.category==='monthly_collection'&&i.memberId===memId&&i.month===mo&&i.year===yr)){
+      showN('inc-notif','⛔ Duplicate entry blocked!','e');return;
+    }
+  } else {yr=new Date(date).getFullYear();}
+
+  A.income.push({id:A._iid++,date,category:cat,memberId:memId,month:mo,year:yr,amount:amt,note});
+  save();
+  const m=A.members.find(x=>x.id===memId);
+  showN('inc-notif',`✅ ${m?m.name:'Income'} — ${mo?MO[mo]+' '+yr:''} — ${fmtRs(amt)} added!`,'s');
+  incClear();renderIncomeLedger();renderDashboard();
+}
+
+function incClear(){
+  document.getElementById('inc-amt').value='';document.getElementById('inc-note').value='';
+  document.getElementById('inc-dup-warn').style.display='none';
+}
+
+function renderIncomeLedger(){
+  const q=(document.getElementById('inc-q')||{value:''}).value.toLowerCase();
+  const fYr=parseInt(document.getElementById('inc-f-yr')?.value||'0');
+  const fCat=(document.getElementById('inc-f-cat')?.value||'');
+  let list=[...A.income].filter(i=>{
+    if(fYr&&i.year!==fYr)return false;
+    if(fCat&&i.category!==fCat)return false;
+    if(q){const m=A.members.find(x=>x.id===i.memberId);return(m&&m.name.toLowerCase().includes(q))||i.note.toLowerCase().includes(q)||(i.category||'').toLowerCase().includes(q)||String(i.amount).includes(q);}
+    return true;
+  }).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const total=list.reduce((s,i)=>s+i.amount,0);
+  document.getElementById('inc-total').textContent=fmtRs(total);
+  const tb=document.getElementById('inc-tbody');
+  if(!list.length){tb.innerHTML='<tr><td colspan="9" class="text-center" style="padding:20px;color:#888;">No income records</td></tr>';return;}
+  tb.innerHTML=list.map((inc,i)=>{
+    const m=A.members.find(x=>x.id===inc.memberId);
+    const period=inc.category==='monthly_collection'&&inc.month?`${MOS[inc.month]} ${inc.year}`:'—';
+    return`<tr>
+      <td>${i+1}</td><td class="text-sm">${fmt(inc.date)}</td>
+      <td><span class="badge bdg-blue">${CAT_INC[inc.category]||inc.category}</span></td>
+      <td>${m?m.name:'—'}</td><td class="text-sm">${period}</td>
+      <td class="td-green">${fmtRs(inc.amount)}</td>
+      <td class="text-sm">${inc.note||'—'}</td>
+      <td><button class="btn btn-sm btn-gold" onclick="editIncome(${inc.id})">✏️</button></td>
+      <td><button class="btn btn-sm btn-red" onclick="delIncome(${inc.id})">🗑️</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function delIncome(id){if(!confirm('Delete this income record?'))return;A.income=A.income.filter(i=>i.id!==id);save();renderIncomeLedger();renderDashboard();}
+
+// =============================================
+// EXPENDITURE
+// =============================================
+function addExpenditure(){
+  const date=document.getElementById('exp-date').value;
+  const cat=document.getElementById('exp-cat').value;
+  const amt=parseFloat(document.getElementById('exp-amt').value);
+  const vendor=document.getElementById('exp-vendor').value.trim();
+  const note=document.getElementById('exp-note').value.trim();
+  if(!date){showN('exp-notif','❌ Date is required','e');return;}
+  if(!amt||amt<=0){showN('exp-notif','❌ Enter a valid amount','e');return;}
+  A.expenditure.push({id:A._eid++,date,category:cat,vendor,amount:amt,note});
+  save();showN('exp-notif','✅ Expenditure added','s');
+  document.getElementById('exp-amt').value='';document.getElementById('exp-vendor').value='';document.getElementById('exp-note').value='';
+  renderExpLedger();renderDashboard();
+}
+
+function renderExpLedger(){
+  const q=(document.getElementById('exp-q')||{value:''}).value.toLowerCase();
+  const fYr=parseInt(document.getElementById('exp-f-yr')?.value||'0');
+  const fCat=(document.getElementById('exp-f-cat')?.value||'');
+  let list=[...A.expenditure].filter(e=>{
+    if(fYr&&new Date(e.date).getFullYear()!==fYr)return false;
+    if(fCat&&e.category!==fCat)return false;
+    if(q)return e.note.toLowerCase().includes(q)||(e.vendor||'').toLowerCase().includes(q)||(e.category||'').toLowerCase().includes(q)||String(e.amount).includes(q);
+    return true;
+  }).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const total=list.reduce((s,e)=>s+e.amount,0);
+  document.getElementById('exp-total').textContent=fmtRs(total);
+  const tb=document.getElementById('exp-tbody');
+  if(!list.length){tb.innerHTML='<tr><td colspan="8" class="text-center" style="padding:20px;color:#888;">No expenditure records</td></tr>';return;}
+  tb.innerHTML=list.map((exp,i)=>`<tr>
+    <td>${i+1}</td><td class="text-sm">${fmt(exp.date)}</td>
+    <td><span class="badge bdg-red">${CAT_EXP[exp.category]||exp.category}</span></td>
+    <td>${exp.vendor||'—'}</td>
+    <td class="td-red">${fmtRs(exp.amount)}</td>
+    <td class="text-sm">${exp.note||'—'}</td>
+    <td><button class="btn btn-sm btn-gold" onclick="editExpenditure(${exp.id})">✏️</button></td>
+    <td><button class="btn btn-sm btn-red" onclick="delExpenditure(${exp.id})">🗑️</button></td>
+  </tr>`).join('');
+}
+
+function delExpenditure(id){if(!confirm('Delete this expenditure?'))return;A.expenditure=A.expenditure.filter(e=>e.id!==id);save();renderExpLedger();renderDashboard();}
+
+// =============================================
+// SALARY
+// =============================================
+function recSalary(){
+  const date=document.getElementById('s-date').value;
+  const yr=parseInt(document.getElementById('s-yr').value);
+  const mo=parseInt(document.getElementById('s-mo').value);
+  const amt=parseFloat(document.getElementById('s-amt').value);
+  const note=document.getElementById('s-note').value.trim();
+  if(!date){showN('sal-notif','❌ Date required','e');return;}
+  if(isNaN(amt)||amt<=0){showN('sal-notif','❌ Enter salary amount','e');return;}
+  if(A.salaries.find(s=>s.year===yr&&s.month===mo)){showN('sal-notif',`⚠️ Salary for ${MO[mo]} ${yr} already recorded! Duplicate blocked.`,'e');return;}
+  A.salaries.push({id:A._sid++,date,year:yr,month:mo,amount:amt,note});
+  save();document.getElementById('s-amt').value='';document.getElementById('s-note').value='';
+  showN('sal-notif','✅ Salary recorded','s');renderSalaryLedger();renderDashboard();
+}
+
+function renderSalaryLedger(){
+  const sals=[...A.salaries].sort((a,b)=>a.year!==b.year?a.year-b.year:a.month-b.month);
+  const tot=sals.reduce((s,x)=>s+x.amount,0);
+  document.getElementById('sal-total').textContent=fmtRs(tot);
+  const tb=document.getElementById('sal-tbody');
+  if(!sals.length){tb.innerHTML='<tr><td colspan="8" class="text-center" style="padding:20px;color:#888;">No salary records</td></tr>';return;}
+  tb.innerHTML=sals.map((s,i)=>`<tr>
+    <td>${i+1}</td><td class="text-sm">${fmt(s.date)}</td>
+    <td>${MOS[s.month]}</td><td>${s.year}</td>
+    <td class="td-red">${fmtRs(s.amount)}</td>
+    <td class="text-sm">${s.note||'—'}</td>
+    <td><button class="btn btn-sm btn-gold" onclick="editSalary(${s.id})">✏️</button></td>
+    <td><button class="btn btn-sm btn-red" onclick="delSalary(${s.id})">🗑️</button></td>
+  </tr>`).join('');
+}
+
+function delSalary(id){if(!confirm('Delete salary?'))return;A.salaries=A.salaries.filter(s=>s.id!==id);save();renderSalaryLedger();renderDashboard();}
+
+// =============================================
+// MEMBERS
+// =============================================
+function addMember(){
+  const name=document.getElementById('m-name').value.trim();
+  const phone=document.getElementById('m-phone').value.trim();
+  const addr=document.getElementById('m-addr').value.trim();
+  const jm=parseInt(document.getElementById('m-jm').value);
+  const jy=parseInt(document.getElementById('m-jy').value);
+  if(!name){showN('mem-notif','❌ Name is required','e');return;}
+  // DUPLICATE NAME CHECK
+  if(A.members.find(m=>m.name.toLowerCase()===name.toLowerCase())){showN('mem-notif','⚠️ Member with this name already exists!','e');return;}
+  A.members.push({id:A._mid++,name,phone,address:addr,joinMonth:jm,joinYear:jy});
+  save();['m-name','m-phone','m-addr'].forEach(id=>document.getElementById(id).value='');
+  showN('mem-notif','✅ Member added!','s');renderMembers();renderMemberDropdowns();renderDashboard();
+}
+
+function renderMembers(){
+  const q=(document.getElementById('mem-q')||{value:''}).value.toLowerCase();
+  const list=A.members.filter(m=>m.name.toLowerCase().includes(q)||(m.phone||'').includes(q));
+  document.getElementById('mem-count').textContent=A.members.length;
+  const tb=document.getElementById('mem-tbody');
+  if(!list.length){tb.innerHTML='<tr><td colspan="8" class="text-center" style="padding:20px;color:#888;">No members found</td></tr>';return;}
+  tb.innerHTML=list.map((m,i)=>{
+    const paidRecs=A.income.filter(i=>i.memberId===m.id&&i.category==='monthly_collection');
+    const totalPaid=paidRecs.reduce((s,i)=>s+i.amount,0);
+    return`<tr>
+      <td class="text-center">${i+1}</td>
+      <td><strong>${m.name}</strong></td>
+      <td>${m.phone||'—'}</td><td>${m.address||'—'}</td>
+      <td>${MOS[m.joinMonth]} ${m.joinYear}</td>
+      <td><span class="badge bdg-green">${paidRecs.length} months</span></td>
+      <td class="td-green">${fmtRs(totalPaid)}</td>
+      <td>
+        <button class="btn btn-sm btn-primary" onclick="openMemModal(${m.id})">👁️ View</button>
+        <button class="btn btn-sm btn-gold" onclick="editMember(${m.id})" style="margin-left:3px;">✏️</button>
+        <button class="btn btn-sm btn-red" onclick="delMember(${m.id})" style="margin-left:3px;">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function delMember(id){
+  if(!confirm('Delete this member and all their payment records?'))return;
+  A.members=A.members.filter(m=>m.id!==id);A.income=A.income.filter(i=>i.memberId!==id);
+  save();renderMembers();renderMemberDropdowns();renderDashboard();
+}
+
+function editMember(id){
+  const m=A.members.find(x=>x.id===id);if(!m)return;
+  _editState={type:'member',id};
+  document.getElementById('edit-title').textContent='✏️ Edit Member';
+  const moOpts=MO.slice(1).map((mo,i)=>`<option value="${i+1}" ${i+1===m.joinMonth?'selected':''}>${mo}</option>`).join('');
+  const yrOpts=YEARS.map(y=>`<option value="${y}" ${y===m.joinYear?'selected':''}>${y}</option>`).join('');
+  document.getElementById('edit-body').innerHTML=`
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name *</label><input id="ed-name" value="${m.name}"></div>
+      <div class="form-group"><label>Phone</label><input id="ed-phone" value="${m.phone||''}"></div>
+      <div class="form-group"><label>Address</label><input id="ed-addr" value="${m.address||''}"></div>
+      <div class="form-group"><label>Join Month</label><select id="ed-jm">${moOpts}</select></div>
+      <div class="form-group"><label>Join Year</label><select id="ed-jy">${yrOpts}</select></div>
+    </div>`;
+  openModal('edit-modal');
+}
+
+function renderMemberDropdowns(){
+  const opts='<option value="">— Select Member —</option>'+A.members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+  ['inc-mem','rpt-mem'].forEach(id=>{const el=document.getElementById(id);if(el){const v=el.value;el.innerHTML=opts;if(v)el.value=v;}});
+  // rpt-mem needs all members option
+  const rm=document.getElementById('rpt-mem');if(rm)rm.innerHTML='<option value="">All Members</option>'+A.members.map(m=>`<option value="${m.id}">${m.name}</option>`).join('');
+}
+
+function openMemModal(id){
+  const m=A.members.find(x=>x.id===id);if(!m)return;
+  let html=`<div style="margin-bottom:14px;padding-bottom:12px;border-bottom:1.5px solid var(--border);">
+    <div style="font-size:1rem;font-weight:800;color:var(--green);">${m.name}</div>
+    <div class="text-sm text-muted" style="margin-top:4px;">📞 ${m.phone||'—'} &nbsp;|&nbsp; 📍 ${m.address||'—'} &nbsp;|&nbsp; Joined: ${MO[m.joinMonth]} ${m.joinYear}</div>
+  </div>`;
+  let grandTotal=0;
+  YEARS.forEach(yr=>{
+    const paidRecs=A.income.filter(i=>i.memberId===id&&i.category==='monthly_collection'&&i.year===yr);
+    const paidMonths=paidRecs.map(i=>i.month);
+    const tot=paidRecs.reduce((s,i)=>s+i.amount,0);
+    grandTotal+=tot;
+    if(!paidRecs.length&&yr<new Date().getFullYear())return;
+    html+=`<div style="font-size:0.78rem;font-weight:800;color:var(--green);margin:12px 0 7px;">${yr} Payment Status — <span class="badge bdg-green">${fmtRs(tot)}</span></div>
+    <div class="month-grid" style="margin-bottom:8px;">`;
+    for(let mo=1;mo<=12;mo++){
+      const ip=paidMonths.includes(mo);
+      const now=new Date();const isFut=yr>now.getFullYear()||(yr===now.getFullYear()&&mo>now.getMonth()+1);
+      const rate=getRate(yr,mo);
+      const rec=paidRecs.find(r=>r.month===mo);
+      html+=`<div class="month-cell ${isFut?'mc-future':ip?'mc-paid':'mc-unpaid'}" ${ip&&rec?`onclick="editIncome(${rec.id});closeModal('mem-modal');" title="Click to edit"`:''}>${MOS[mo]}<br>${isFut?'—':ip?'✅':'❌'}</div>`;
+    }
+    html+=`</div>`;
+  });
+  html+=`<div style="background:var(--green);color:#fff;border-radius:10px;padding:12px 16px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;">
+    <span class="fw-bold">Grand Total Paid</span>
+    <span class="fw-bold" style="font-size:1rem;">${fmtRs(grandTotal)}</span>
+  </div>`;
+  document.getElementById('mem-modal-body').innerHTML=html;
+  openModal('mem-modal');
+}
+
+// =============================================
+// SEARCH
+// =============================================
+function doSearch(){
+  const q=(document.getElementById('srch-q')||{value:''}).value.toLowerCase().trim();
+  const out=document.getElementById('srch-results');
+  if(!q){out.innerHTML='<div class="text-center text-muted" style="padding:40px 0;"><div style="font-size:2.5rem;margin-bottom:10px;">🔍</div><div>Type name or phone to search</div></div>';return;}
+  const list=A.members.filter(m=>m.name.toLowerCase().includes(q)||(m.phone||'').includes(q));
+  if(!list.length){out.innerHTML='<div class="text-center text-muted" style="padding:30px 0;">No members found for "'+q+'"</div>';return;}
+  const now=new Date();const cy=now.getFullYear();const cm=now.getMonth()+1;
+  out.innerHTML=list.map(m=>{
+    const paidRecs=A.income.filter(i=>i.memberId===m.id&&i.category==='monthly_collection');
+    const totalPaid=paidRecs.reduce((s,i)=>s+i.amount,0);
+    const thisMo=paidRecs.find(i=>i.year===cy&&i.month===cm);
+    const rate=getRate(cy,cm);
+    return`<div class="card" style="cursor:pointer;" onclick="openMemModal(${m.id})">
+      <div class="card-head">
+        <div class="ch-icon">👤</div>
+        <h3>${m.name}</h3>
+        <span class="badge ${thisMo?'bdg-green':'bdg-red'}" style="margin-left:auto;">${thisMo?'✅ '+MOS[cm]+' Paid':'❌ '+MOS[cm]+' Pending'}</span>
+      </div>
+      <div class="card-body">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px;">
+          <div class="stat-card sc-green" style="padding:12px;"><div class="sc-val">${fmtRs(totalPaid)}</div><div class="sc-lbl">Total Paid</div></div>
+          <div class="stat-card sc-blue" style="padding:12px;"><div class="sc-val">${paidRecs.length}</div><div class="sc-lbl">Months Paid</div></div>
+          <div class="stat-card ${thisMo?'sc-teal':'sc-red'}" style="padding:12px;"><div class="sc-val">${thisMo?fmtRs(thisMo.amount):fmtRs(rate)+' due'}</div><div class="sc-lbl">${MOS[cm]} ${cy}</div></div>
+        </div>
+        <div class="text-sm text-muted">📞 ${m.phone||'—'} &nbsp;|&nbsp; Joined: ${MO[m.joinMonth]} ${m.joinYear} &nbsp;|&nbsp; Click to view full history</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// =============================================
+// RATE PERIODS
+// =============================================
+function addRatePeriod(){
+  const rate=parseFloat(document.getElementById('np-rate').value);
+  const mo=parseInt(document.getElementById('np-mo').value);
+  const yr=parseInt(document.getElementById('np-yr').value);
+  const label=document.getElementById('np-label').value.trim();
+  if(!rate||rate<=0){showN('rate-notif','❌ Enter a valid rate','e');return;}
+  if(A.ratePeriods.find(r=>r.startMonth===mo&&r.startYear===yr)){showN('rate-notif','⚠️ Rate period for this month/year already exists!','e');return;}
+  A.ratePeriods.push({id:A._rid++,rate,startMonth:mo,startYear:yr,label});
+  save();document.getElementById('np-rate').value='';document.getElementById('np-label').value='';
+  showN('rate-notif','✅ Rate period added','s');renderRatePeriods();
+}
+
+function renderRatePeriods(){
+  const el=document.getElementById('rate-list');
+  if(!el)return;
+  if(!A.ratePeriods.length){el.innerHTML='<div class="text-muted text-sm" style="padding:10px 0;">No rate periods defined. Add one below.</div>';return;}
+  const sorted=[...A.ratePeriods].sort((a,b)=>a.startYear!==b.startYear?a.startYear-b.startYear:a.startMonth-b.startMonth);
+  el.innerHTML=sorted.map(r=>`
+    <div class="rate-row">
+      <div class="rr-info">
+        <div class="rr-rate">${fmtRs(r.rate)} / month</div>
+        <div class="text-sm text-muted">From ${MO[r.startMonth]} ${r.startYear}${r.label?' — '+r.label:''}</div>
+      </div>
+      <button class="btn btn-sm btn-red" onclick="delRate(${r.id})">🗑️</button>
+    </div>`).join('');
+}
+
+function delRate(id){if(!confirm('Delete this rate period?'))return;A.ratePeriods=A.ratePeriods.filter(r=>r.id!==id);save();renderRatePeriods();}
+
+// =============================================
+// EDIT MODAL
+// =============================================
+let _editState={type:null,id:null};
+
+function editIncome(id){
+  const inc=A.income.find(x=>x.id===id);if(!inc)return;
+  _editState={type:'income',id};
+  document.getElementById('edit-title').textContent='✏️ Edit Income Entry';
+  const moOpts=MO.slice(1).map((m,i)=>`<option value="${i+1}" ${i+1===inc.month?'selected':''}>${m}</option>`).join('');
+  const yrOpts=YEARS.map(y=>`<option value="${y}" ${y===inc.year?'selected':''}>${y}</option>`).join('');
+  const memOpts=A.members.map(m=>`<option value="${m.id}" ${m.id===inc.memberId?'selected':''}>${m.name}</option>`).join('');
+  document.getElementById('edit-body').innerHTML=`
+    <div class="form-grid">
+      <div class="form-group"><label>Date</label><input type="date" id="ed-date" value="${inc.date}"></div>
+      <div class="form-group"><label>Category</label>
+        <select id="ed-cat">${Object.entries(CAT_INC).map(([k,v])=>`<option value="${k}" ${k===inc.category?'selected':''}>${v}</option>`).join('')}</select>
+      </div>
+      <div class="form-group"><label>Member</label><select id="ed-mem"><option value="">—</option>${memOpts}</select></div>
+      <div class="form-group"><label>Month</label><select id="ed-mo"><option value="0">—</option>${moOpts}</select></div>
+      <div class="form-group"><label>Year</label><select id="ed-yr">${yrOpts}</select></div>
+      <div class="form-group"><label>Amount (Rs.)</label><input type="number" id="ed-amt" value="${inc.amount}"></div>
+      <div class="form-group full"><label>Note</label><input id="ed-note" value="${inc.note||''}"></div>
+    </div>`;
+  openModal('edit-modal');
+}
+
+function editExpenditure(id){
+  const exp=A.expenditure.find(x=>x.id===id);if(!exp)return;
+  _editState={type:'expenditure',id};
+  document.getElementById('edit-title').textContent='✏️ Edit Expenditure';
+  document.getElementById('edit-body').innerHTML=`
+    <div class="form-grid">
+      <div class="form-group"><label>Date</label><input type="date" id="ed-date" value="${exp.date}"></div>
+      <div class="form-group"><label>Category</label>
+        <select id="ed-cat">${Object.entries(CAT_EXP).map(([k,v])=>`<option value="${k}" ${k===exp.category?'selected':''}>${v}</option>`).join('')}</select>
+      </div>
+      <div class="form-group"><label>Amount (Rs.)</label><input type="number" id="ed-amt" value="${exp.amount}"></div>
+      <div class="form-group"><label>Vendor</label><input id="ed-vendor" value="${exp.vendor||''}"></div>
+      <div class="form-group full"><label>Note</label><input id="ed-note" value="${exp.note||''}"></div>
+    </div>`;
+  openModal('edit-modal');
+}
+
+function editSalary(id){
+  const sal=A.salaries.find(x=>x.id===id);if(!sal)return;
+  _editState={type:'salary',id};
+  document.getElementById('edit-title').textContent='✏️ Edit Salary';
+  const moOpts=MO.slice(1).map((m,i)=>`<option value="${i+1}" ${i+1===sal.month?'selected':''}>${m}</option>`).join('');
+  const yrOpts=YEARS.map(y=>`<option value="${y}" ${y===sal.year?'selected':''}>${y}</option>`).join('');
+  document.getElementById('edit-body').innerHTML=`
+    <div class="form-grid">
+      <div class="form-group"><label>Date</label><input type="date" id="ed-date" value="${sal.date}"></div>
+      <div class="form-group"><label>Month</label><select id="ed-mo">${moOpts}</select></div>
+      <div class="form-group"><label>Year</label><select id="ed-yr">${yrOpts}</select></div>
+      <div class="form-group"><label>Amount (Rs.)</label><input type="number" id="ed-amt" value="${sal.amount}"></div>
+      <div class="form-group full"><label>Note</label><input id="ed-note" value="${sal.note||''}"></div>
+    </div>`;
+  openModal('edit-modal');
+}
+
+function saveEdit(){
+  const{type,id}=_editState;
+  if(type==='income'){
+    const inc=A.income.find(x=>x.id===id);if(!inc)return;
+    const newMo=parseInt(document.getElementById('ed-mo')?.value||inc.month);
+    const newYr=parseInt(document.getElementById('ed-yr')?.value||inc.year);
+    const newMem=parseInt(document.getElementById('ed-mem')?.value||inc.memberId);
+    const newCat=document.getElementById('ed-cat').value;
+    // Duplicate check (excluding self)
+    if(newCat==='monthly_collection'&&A.income.find(i=>i.id!==id&&i.category==='monthly_collection'&&i.memberId===newMem&&i.month===newMo&&i.year===newYr)){
+      alert(`Duplicate: ${MO[newMo]} ${newYr} already recorded for this member!`);return;
+    }
+    inc.date=document.getElementById('ed-date').value;
+    inc.category=newCat;inc.memberId=newMem;inc.month=newMo;inc.year=newYr;
+    inc.amount=parseFloat(document.getElementById('ed-amt').value)||inc.amount;
+    inc.note=document.getElementById('ed-note').value;
+    save();renderIncomeLedger();renderDashboard();
+  } else if(type==='expenditure'){
+    const exp=A.expenditure.find(x=>x.id===id);if(!exp)return;
+    exp.date=document.getElementById('ed-date').value;
+    exp.category=document.getElementById('ed-cat').value;
+    exp.amount=parseFloat(document.getElementById('ed-amt').value)||exp.amount;
+    exp.vendor=document.getElementById('ed-vendor')?.value||'';
+    exp.note=document.getElementById('ed-note').value;
+    save();renderExpLedger();renderDashboard();
+  } else if(type==='salary'){
+    const sal=A.salaries.find(x=>x.id===id);if(!sal)return;
+    const newMo=parseInt(document.getElementById('ed-mo').value);
+    const newYr=parseInt(document.getElementById('ed-yr').value);
+    if(A.salaries.find(s=>s.id!==id&&s.year===newYr&&s.month===newMo)){alert(`Salary for ${MO[newMo]} ${newYr} already exists!`);return;}
+    sal.date=document.getElementById('ed-date').value;sal.month=newMo;sal.year=newYr;
+    sal.amount=parseFloat(document.getElementById('ed-amt').value)||sal.amount;
+    sal.note=document.getElementById('ed-note').value;
+    save();renderSalaryLedger();renderDashboard();
+  } else if(type==='member'){
+    const m=A.members.find(x=>x.id===id);if(!m)return;
+    const newName=document.getElementById('ed-name').value.trim();
+    if(!newName){alert('Name required');return;}
+    if(A.members.find(x=>x.id!==id&&x.name.toLowerCase()===newName.toLowerCase())){alert('Member with this name already exists!');return;}
+    m.name=newName;m.phone=document.getElementById('ed-phone').value.trim();
+    m.address=document.getElementById('ed-addr').value.trim();
+    m.joinMonth=parseInt(document.getElementById('ed-jm').value);
+    m.joinYear=parseInt(document.getElementById('ed-jy').value);
+    save();renderMembers();renderMemberDropdowns();renderDashboard();
+  }
+  closeModal('edit-modal');
+}
+
+// =============================================
+// REPORTS
+// =============================================
+let _rptType='month';
+
+function setReportType(t){
+  _rptType=t;
+  document.querySelectorAll('.report-tab').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  // Show/hide controls
+  const yrG=document.getElementById('rpt-yr-group');
+  const moG=document.getElementById('rpt-mo-group');
+  const memG=document.getElementById('rpt-mem-group');
+  yrG.style.display='flex';
+  moG.style.display=t==='month'?'flex':'none';
+  memG.style.display=t==='member'?'flex':'none';
+  if(t==='overall'||t==='ledger'||t==='balance'||t==='monthlysummary'){yrG.style.display='none';}
+  document.getElementById('rpt-output').innerHTML='';
+}
+
+function genReport(){
+  const yr=parseInt(document.getElementById('rpt-yr').value);
+  const mo=parseInt(document.getElementById('rpt-mo')?.value||0);
+  const memId=parseInt(document.getElementById('rpt-mem')?.value||0)||null;
+  const out=document.getElementById('rpt-output');
+  let html='<div id="rpt-printable">';
+  // REPORT HEADER
+  html+=`<div style="background:linear-gradient(135deg,var(--green),var(--green2));border-radius:12px;padding:16px 20px;margin-bottom:16px;color:#fff;text-align:center;">
+    <div style="font-size:0.65rem;letter-spacing:1px;opacity:.8;text-transform:uppercase;">Bilal Masjid Fund Management</div>
+    <div style="font-size:1.1rem;font-weight:800;margin:5px 0;">${getReportTitle(yr,mo,memId)}</div>
+    <div style="font-size:0.7rem;opacity:.75;">Generated: ${new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+  </div>`;
+
+  if(_rptType==='month') html+=rptMonth(yr,mo);
+  else if(_rptType==='member') html+=rptMember(yr,memId);
+  else if(_rptType==='annual') html+=rptAnnual(yr);
+  else if(_rptType==='overall') html+=rptOverall();
+  else if(_rptType==='ledger') html+=rptLedger();
+  else if(_rptType==='expenditure') html+=rptExpenditure(yr);
+  else if(_rptType==='salary') html+=rptSalary(yr);
+  else if(_rptType==='balance') html+=rptBalance();
+  else if(_rptType==='monthlysummary') html+=rptMonthlySummary();
+
+  html+='</div>';
+  out.innerHTML=html;
+}
+
+function getReportTitle(yr,mo,memId){
+  if(_rptType==='month')return`Monthly Collection Report — ${mo?MO[mo]+' '+yr:'All Months '+yr}`;
+  if(_rptType==='member'){const m=memId?A.members.find(x=>x.id===memId):null;return`Member-wise Report — ${m?m.name:'All Members'} — ${yr}`;}
+  if(_rptType==='annual')return`Annual Summary — ${yr}`;
+  if(_rptType==='overall')return'Overall Fund Summary — All Time';
+  if(_rptType==='ledger')return'Complete Fund Ledger — All Time';
+  if(_rptType==='expenditure')return`Expenditure Report — ${yr}`;
+  if(_rptType==='salary')return`Salary Report — ${yr}`;
+  if(_rptType==='balance')return'Balance Sheet — Current Status';
+  if(_rptType==='monthlysummary')return'Complete Monthly Summary — All Years';
+}
+
+function rptMonth(yr,mo){
+  const months=mo?[mo]:Array.from({length:12},(_,i)=>i+1);
+  let html='';
+  months.forEach(m=>{
+    const rate=getRate(yr,m);
+    const moInc=A.income.filter(i=>i.category==='monthly_collection'&&i.year===yr&&i.month===m);
+    const collected=moInc.reduce((s,i)=>s+i.amount,0);
+    const paidIds=moInc.map(i=>i.memberId);
+    const pending=A.members.filter(mb=>!paidIds.includes(mb.id));
+    const now=new Date();const isFut=yr>now.getFullYear()||(yr===now.getFullYear()&&m>now.getMonth()+1);
+    html+=`<div class="mo-block">
+      <div class="mo-block-head">
+        <span>${MO[m]} ${yr}</span>
+        <span style="font-size:0.75rem;">${moInc.length}/${A.members.length} Paid | Collected: ${fmtRs(collected)}</span>
+      </div>
+      <div style="padding:12px;">
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px;">
+          <div class="stat-card sc-green" style="padding:10px;"><div class="sc-val">${moInc.length}</div><div class="sc-lbl">Paid</div></div>
+          <div class="stat-card sc-red" style="padding:10px;"><div class="sc-val">${pending.length}</div><div class="sc-lbl">Pending</div></div>
+          <div class="stat-card sc-teal" style="padding:10px;"><div class="sc-val">${fmtRs(collected)}</div><div class="sc-lbl">Collected</div></div>
+          <div class="stat-card sc-gold" style="padding:10px;"><div class="sc-val">${fmtRs(pending.length*rate)}</div><div class="sc-lbl">Remaining</div></div>
+        </div>
+        <div class="table-wrap">
+          <table><thead><tr><th>#</th><th>Member Name</th><th>Status</th><th>Amount</th><th>Date</th></tr></thead>
+          <tbody>
+          ${A.members.map((mb,i)=>{
+            const rec=moInc.find(x=>x.memberId===mb.id);
+            return`<tr style="background:${rec?'#f0fff4':'#fff8f8'}">
+              <td>${i+1}</td><td><strong>${mb.name}</strong></td>
+              <td><span class="badge ${rec?'bdg-green':'bdg-red'}">${rec?'✅ Paid':'❌ Pending'}</span></td>
+              <td class="${rec?'td-green':'td-red'}">${rec?fmtRs(rec.amount):fmtRs(rate)+' due'}</td>
+              <td class="text-sm">${rec?fmt(rec.date):'—'}</td>
+            </tr>`;
+          }).join('')}
+          </tbody>
+          <tfoot>
+            <tr><td colspan="2" class="text-right fw-bold">Collected</td><td><span class="badge bdg-green">${moInc.length}/${A.members.length}</span></td><td class="td-green fw-bold">${fmtRs(collected)}</td><td></td></tr>
+            ${pending.length?`<tr><td colspan="2" class="text-right fw-bold">Remaining</td><td><span class="badge bdg-red">${pending.length} members</span></td><td class="td-red fw-bold">${fmtRs(pending.length*rate)}</td><td></td></tr>`:''}
+          </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>`;
+  });
+  return html;
+}
+
+function rptMember(yr,memId){
+  const members=memId?A.members.filter(m=>m.id===memId):A.members;
+  let html='';
+  members.forEach(m=>{
+    const paidRecs=A.income.filter(i=>i.memberId===m.id&&i.category==='monthly_collection'&&i.year===yr);
+    const paidMonths=paidRecs.map(i=>i.month);
+    const tot=paidRecs.reduce((s,i)=>s+i.amount,0);
+    html+=`<div class="card" style="margin-bottom:14px;">
+      <div class="card-head"><div class="ch-icon">👤</div><h3>${m.name} — ${yr}</h3>
+        <span class="badge bdg-green" style="margin-left:auto;">${fmtRs(tot)} paid</span>
+      </div>
+      <div class="card-body">
+        <div class="month-grid mb-10">`;
+    for(let mo=1;mo<=12;mo++){
+      const ip=paidMonths.includes(mo);
+      const now=new Date();const isFut=yr>now.getFullYear()||(yr===now.getFullYear()&&mo>now.getMonth()+1);
+      const rate=getRate(yr,mo);
+      html+=`<div class="month-cell ${isFut?'mc-future':ip?'mc-paid':'mc-unpaid'}">${MOS[mo]}<br>${isFut?'—':ip?'✅':'❌'}</div>`;
+    }
+    html+=`</div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Month</th><th>Status</th><th>Amount</th><th>Date</th><th>Note</th></tr></thead>
+      <tbody>
+      ${Array.from({length:12},(_,i)=>i+1).map(mo=>{
+        const rec=paidRecs.find(r=>r.month===mo);
+        const rate=getRate(yr,mo);
+        const now=new Date();const isFut=yr>now.getFullYear()||(yr===now.getFullYear()&&mo>now.getMonth()+1);
+        return`<tr><td>${MO[mo]}</td>
+          <td><span class="badge ${isFut?'bdg-gold':rec?'bdg-green':'bdg-red'}">${isFut?'Future':rec?'Paid':'Pending'}</span></td>
+          <td class="${rec?'td-green':'td-red'}">${rec?fmtRs(rec.amount):isFut?'—':fmtRs(rate)+' due'}</td>
+          <td class="text-sm">${rec?fmt(rec.date):'—'}</td><td class="text-sm">${rec?rec.note||'—':'—'}</td>
+        </tr>`;
+      }).join('')}
+      </tbody>
+      <tfoot>
+        <tr><td colspan="2" class="fw-bold">Total Paid ${yr}</td><td class="td-green fw-bold">${fmtRs(tot)}</td><td colspan="2"></td></tr>
+        ${(()=>{const pendingMonths=Array.from({length:12},(_,i)=>i+1).filter(mo=>{const now=new Date();const isFut=yr>now.getFullYear()||(yr===now.getFullYear()&&mo>now.getMonth()+1);return!isFut&&!paidMonths.includes(mo);});const pendingAmt=pendingMonths.reduce((s,mo)=>s+getRate(yr,mo),0);return pendingAmt>0?`<tr><td colspan="2" class="fw-bold td-red">Total Pending Due</td><td class="td-red fw-bold">${fmtRs(pendingAmt)}</td><td colspan="2"></td></tr>`:'';})()}
+      </tfoot>
+    </table></div>
+    </div></div>`;
+  });
+  return html;
+}
+
+function rptAnnual(yr){
+  const yrInc=A.income.filter(i=>i.year===yr).reduce((s,i)=>s+i.amount,0);
+  const yrExp=A.expenditure.filter(e=>new Date(e.date).getFullYear()===yr).reduce((s,e)=>s+e.amount,0);
+  const yrSal=A.salaries.filter(s=>s.year===yr).reduce((s,x)=>s+x.amount,0);
+  const yrNet=yrInc-yrExp-yrSal;
+  let html=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px;">
+    <div class="stat-card sc-teal"><div class="sc-icon">📥</div><div class="sc-val">${fmtRs(yrInc)}</div><div class="sc-lbl">Income ${yr}</div></div>
+    <div class="stat-card sc-red"><div class="sc-icon">📤</div><div class="sc-val">${fmtRs(yrExp)}</div><div class="sc-lbl">Expenditure ${yr}</div></div>
+    <div class="stat-card sc-purple"><div class="sc-icon">💼</div><div class="sc-val">${fmtRs(yrSal)}</div><div class="sc-lbl">Salary ${yr}</div></div>
+    <div class="stat-card ${yrNet>=0?'sc-green':'sc-red'}"><div class="sc-icon">💰</div><div class="sc-val">${fmtRs(yrNet)}</div><div class="sc-lbl">Net ${yr}</div></div>
+  </div>`;
+  // Month-wise summary table
+  html+=`<div class="rpt-section-title">📅 Month-wise Summary — ${yr}</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Month</th><th>Income</th><th>Paid/Total</th><th>Expenditure</th><th>Salary</th><th>Net</th><th>Balance</th></tr></thead>
+    <tbody>`;
+  let runBal=A.ob;
+  A.income.filter(i=>i.year<yr).forEach(i=>runBal+=i.amount);
+  A.expenditure.filter(e=>new Date(e.date).getFullYear()<yr).forEach(e=>runBal-=e.amount);
+  A.salaries.filter(s=>s.year<yr).forEach(s=>runBal-=s.amount);
+  for(let mo=1;mo<=12;mo++){
+    const moInc=A.income.filter(i=>i.year===yr&&i.month===mo&&i.category==='monthly_collection');
+    const allMoInc=A.income.filter(i=>{const d=new Date(i.date);return d.getFullYear()===yr&&d.getMonth()+1===mo;});
+    const mIncT=allMoInc.reduce((s,i)=>s+i.amount,0);
+    const mExpT=A.expenditure.filter(e=>{const d=new Date(e.date);return d.getFullYear()===yr&&d.getMonth()+1===mo;}).reduce((s,e)=>s+e.amount,0);
+    const mSalR=A.salaries.find(s=>s.year===yr&&s.month===mo);
+    const mSal=mSalR?mSalR.amount:0;
+    const mNet=mIncT-mExpT-mSal;
+    runBal+=mNet;
+    const now=new Date();const isFut=yr>now.getFullYear()||(yr===now.getFullYear()&&mo>now.getMonth()+1);
+    html+=`<tr style="${isFut?'opacity:.5':''}"><td>${MO[mo]}</td>
+      <td class="td-green">${fmtRs(mIncT)}</td>
+      <td><span class="badge ${moInc.length===A.members.length?'bdg-green':moInc.length>0?'bdg-gold':'bdg-red'}">${moInc.length}/${A.members.length}</span></td>
+      <td class="td-red">${mExpT?fmtRs(mExpT):'—'}</td>
+      <td class="td-red">${mSal?fmtRs(mSal):'—'}</td>
+      <td class="${mNet>=0?'td-green':'td-red'} fw-bold">${fmtRs(mNet)}</td>
+      <td class="${runBal>=0?'td-green':'td-red'} fw-bold">${fmtRs(runBal)}</td>
+    </tr>`;
+  }
+  html+=`</tbody><tfoot><tr>
+    <td class="fw-bold">TOTAL ${yr}</td>
+    <td class="td-green fw-bold">${fmtRs(yrInc)}</td><td></td>
+    <td class="td-red fw-bold">${fmtRs(yrExp)}</td>
+    <td class="td-red fw-bold">${fmtRs(yrSal)}</td>
+    <td class="${yrNet>=0?'td-green':'td-red'} fw-bold">${fmtRs(yrNet)}</td>
+    <td class="${runBal>=0?'td-green':'td-red'} fw-bold">${fmtRs(runBal)}</td>
+  </tr></tfoot></table></div>`;
+  return html;
+}
+
+function rptOverall(){
+  const ti=A.income.reduce((s,i)=>s+i.amount,0);
+  const te=A.expenditure.reduce((s,e)=>s+e.amount,0);
+  const ts=A.salaries.reduce((s,x)=>s+x.amount,0);
+  const bal=A.ob+ti-te-ts;
+  let html=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px;">
+    <div class="stat-card sc-gold"><div class="sc-icon">🏦</div><div class="sc-val">${fmtRs(A.ob)}</div><div class="sc-lbl">Opening Balance</div></div>
+    <div class="stat-card sc-teal"><div class="sc-icon">📥</div><div class="sc-val">${fmtRs(ti)}</div><div class="sc-lbl">Total Income</div></div>
+    <div class="stat-card sc-red"><div class="sc-icon">📤</div><div class="sc-val">${fmtRs(te)}</div><div class="sc-lbl">Total Expenditure</div></div>
+    <div class="stat-card sc-purple"><div class="sc-icon">💼</div><div class="sc-val">${fmtRs(ts)}</div><div class="sc-lbl">Total Salary</div></div>
+    <div class="stat-card ${bal>=0?'sc-green':'sc-red'}"><div class="sc-icon">💰</div><div class="sc-val">${fmtRs(bal)}</div><div class="sc-lbl">Current Balance</div></div>
+    <div class="stat-card sc-blue"><div class="sc-icon">👥</div><div class="sc-val">${A.members.length}</div><div class="sc-lbl">Total Members</div></div>
+  </div>`;
+  // Year-wise breakdown
+  html+=`<div class="rpt-section-title">📆 Year-wise Summary</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Year</th><th>Income</th><th>Expenditure</th><th>Salary</th><th>Net</th></tr></thead>
+    <tbody>`;
+  YEARS.forEach(yr=>{
+    const yI=A.income.filter(i=>i.year===yr).reduce((s,i)=>s+i.amount,0);
+    const yE=A.expenditure.filter(e=>new Date(e.date).getFullYear()===yr).reduce((s,e)=>s+e.amount,0);
+    const yS=A.salaries.filter(s=>s.year===yr).reduce((s,x)=>s+x.amount,0);
+    const yN=yI-yE-yS;
+    if(!yI&&!yE&&!yS)return;
+    html+=`<tr><td class="fw-bold">${yr}</td><td class="td-green">${fmtRs(yI)}</td><td class="td-red">${fmtRs(yE)}</td><td class="td-red">${fmtRs(yS)}</td><td class="${yN>=0?'td-green':'td-red'} fw-bold">${fmtRs(yN)}</td></tr>`;
+  });
+  html+=`</tbody><tfoot><tr><td class="fw-bold">ALL TIME</td><td class="td-green fw-bold">${fmtRs(ti)}</td><td class="td-red fw-bold">${fmtRs(te)}</td><td class="td-red fw-bold">${fmtRs(ts)}</td><td class="${bal>=0?'td-green':'td-red'} fw-bold">${fmtRs(bal)}</td></tr></tfoot></table></div>`;
+  
+  // Income by Category
+  html+=`<div class="rpt-section-title" style="margin-top:16px;">📊 Income by Category</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Category</th><th>Count</th><th>Amount</th></tr></thead><tbody>`;
+  Object.entries(CAT_INC).forEach(([k,v])=>{
+    const recs=A.income.filter(i=>i.category===k);
+    if(!recs.length)return;
+    const tot=recs.reduce((s,i)=>s+i.amount,0);
+    html+=`<tr><td><span class="badge bdg-blue">${v}</span></td><td>${recs.length}</td><td class="td-green">${fmtRs(tot)}</td></tr>`;
+  });
+  html+=`</tbody></table></div>`;
+  return html;
+}
+
+function rptLedger(){
+  const ti=A.income.reduce((s,i)=>s+i.amount,0);
+  const te=A.expenditure.reduce((s,e)=>s+e.amount,0);
+  const ts=A.salaries.reduce((s,x)=>s+x.amount,0);
+  const net=A.ob+ti-te-ts;
+  let all=[];
+  A.income.forEach(i=>{const m=A.members.find(x=>x.id===i.memberId);all.push({date:i.date,type:'Income',desc:(CAT_INC[i.category]||i.category)+(m?' — '+m.name:''),cr:i.amount,dr:0,ref:`INC-${i.id}`});});
+  A.expenditure.forEach(e=>{all.push({date:e.date,type:'Expenditure',desc:(CAT_EXP[e.category]||e.category)+(e.vendor?' — '+e.vendor:''),cr:0,dr:e.amount,ref:`EXP-${e.id}`});});
+  A.salaries.forEach(s=>{all.push({date:s.date,type:'Salary',desc:`Imam Salary — ${MOS[s.month]} ${s.year}`,cr:0,dr:s.amount,ref:`SAL-${s.id}`});});
+  all.sort((a,b)=>new Date(a.date)-new Date(b.date));
+  let bal=A.ob;
+  let html=`<div class="rpt-section-title">📒 Complete Fund Ledger</div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Ref#</th><th>Date</th><th>Type</th><th>Description</th><th>Credit</th><th>Debit</th><th>Balance</th></tr></thead>
+    <tbody>
+    <tr style="background:#f9f5ec;font-weight:700;"><td>OB</td><td>—</td><td>Opening</td><td>Opening Balance</td><td class="td-green">${fmtRs(A.ob)}</td><td>—</td><td class="td-green">${fmtRs(bal)}</td></tr>`;
+  all.forEach(t=>{
+    bal+=t.cr-t.dr;
+    html+=`<tr>
+      <td class="text-sm text-muted">${t.ref}</td>
+      <td class="text-sm">${fmt(t.date)}</td>
+      <td><span class="badge ${t.type==='Income'?'bdg-blue':t.type==='Salary'?'bdg-gold':'bdg-red'}">${t.type}</span></td>
+      <td>${t.desc}</td>
+      <td class="td-green">${t.cr?fmtRs(t.cr):'—'}</td>
+      <td class="td-red">${t.dr?fmtRs(t.dr):'—'}</td>
+      <td class="${bal>=0?'td-green':'td-red'} fw-bold">${fmtRs(bal)}</td>
+    </tr>`;
+  });
+  html+=`</tbody><tfoot>
+    <tr><td colspan="4" class="fw-bold text-right">TOTALS</td><td class="td-green fw-bold">${fmtRs(A.ob+ti)}</td><td class="td-red fw-bold">${fmtRs(te+ts)}</td><td class="${net>=0?'td-green':'td-red'} fw-bold">${fmtRs(net)}</td></tr>
+  </tfoot></table></div>`;
+  return html;
+}
+
+function rptExpenditure(yr){
+  const list=A.expenditure.filter(e=>!yr||new Date(e.date).getFullYear()===yr).sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const tot=list.reduce((s,e)=>s+e.amount,0);
+  let html=`<div class="stat-card sc-red" style="margin-bottom:14px;"><div class="sc-icon">📤</div><div class="sc-val">${fmtRs(tot)}</div><div class="sc-lbl">Total Expenditure${yr?' '+yr:' All Time'}</div></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Date</th><th>Category</th><th>Vendor</th><th>Amount</th><th>Note</th></tr></thead>
+    <tbody>
+    ${list.map((e,i)=>`<tr><td>${i+1}</td><td class="text-sm">${fmt(e.date)}</td>
+      <td><span class="badge bdg-red">${CAT_EXP[e.category]||e.category}</span></td>
+      <td>${e.vendor||'—'}</td><td class="td-red fw-bold">${fmtRs(e.amount)}</td><td class="text-sm">${e.note||'—'}</td>
+    </tr>`).join('')}
+    </tbody>
+    <tfoot><tr><td colspan="4" class="fw-bold text-right">TOTAL</td><td class="td-red fw-bold">${fmtRs(tot)}</td><td></td></tr></tfoot>
+  </table></div>`;
+  return html;
+}
+
+function rptSalary(yr){
+  const list=A.salaries.filter(s=>!yr||s.year===yr).sort((a,b)=>a.year!==b.year?a.year-b.year:a.month-b.month);
+  const tot=list.reduce((s,x)=>s+x.amount,0);
+  let html=`<div class="stat-card sc-purple" style="margin-bottom:14px;"><div class="sc-icon">💼</div><div class="sc-val">${fmtRs(tot)}</div><div class="sc-lbl">Total Salary${yr?' '+yr:' All Time'}</div></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Date</th><th>Month</th><th>Year</th><th>Amount</th><th>Note</th></tr></thead>
+    <tbody>
+    ${list.map((s,i)=>`<tr><td>${i+1}</td><td class="text-sm">${fmt(s.date)}</td>
+      <td>${MO[s.month]}</td><td>${s.year}</td>
+      <td class="td-red fw-bold">${fmtRs(s.amount)}</td><td class="text-sm">${s.note||'—'}</td>
+    </tr>`).join('')}
+    </tbody>
+    <tfoot><tr><td colspan="4" class="fw-bold text-right">TOTAL</td><td class="td-red fw-bold">${fmtRs(tot)}</td><td></td></tr></tfoot>
+  </table></div>`;
+  return html;
+}
+
+function rptBalance(){
+  const ti=A.income.reduce((s,i)=>s+i.amount,0);
+  const te=A.expenditure.reduce((s,e)=>s+e.amount,0);
+  const ts=A.salaries.reduce((s,x)=>s+x.amount,0);
+  const net=A.ob+ti-te-ts;
+  return`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px;">
+    <div class="stat-card sc-gold"><div class="sc-icon">🏦</div><div class="sc-val">${fmtRs(A.ob)}</div><div class="sc-lbl">Opening Balance</div></div>
+    <div class="stat-card sc-teal"><div class="sc-icon">📥</div><div class="sc-val">${fmtRs(ti)}</div><div class="sc-lbl">Total Income</div></div>
+    <div class="stat-card sc-red"><div class="sc-icon">📤</div><div class="sc-val">${fmtRs(te)}</div><div class="sc-lbl">Total Expenditure</div></div>
+    <div class="stat-card sc-purple"><div class="sc-icon">💼</div><div class="sc-val">${fmtRs(ts)}</div><div class="sc-lbl">Total Salary</div></div>
+    <div class="stat-card ${net>=0?'sc-green':'sc-red'}"><div class="sc-icon">💰</div><div class="sc-val">${fmtRs(net)}</div><div class="sc-lbl">Current Balance</div></div>
+  </div>
+  <div class="table-wrap"><table>
+    <tbody>
+      <tr><td class="fw-bold">Opening Balance</td><td class="td-green fw-bold">${fmtRs(A.ob)}</td></tr>
+      <tr><td>+ Total Income</td><td class="td-green">${fmtRs(ti)}</td></tr>
+      <tr><td>− Total Expenditure</td><td class="td-red">${fmtRs(te)}</td></tr>
+      <tr><td>− Total Salary</td><td class="td-red">${fmtRs(ts)}</td></tr>
+      <tr style="border-top:2px solid var(--green2);"><td class="fw-bold" style="font-size:1rem;">= Current Balance</td><td class="${net>=0?'td-green':'td-red'} fw-bold" style="font-size:1rem;">${fmtRs(net)}</td></tr>
+    </tbody>
+  </table></div>`;
+}
+
+function rptMonthlySummary(){
+  // Collect all unique years from income & salaries
+  const allYears=[...new Set([
+    ...A.income.filter(i=>i.year).map(i=>i.year),
+    ...A.salaries.map(s=>s.year)
+  ])].sort((a,b)=>a-b);
+
+  if(!allYears.length) return`<div class="notif notif-e">⚠️ No data available yet.</div>`;
+
+  // Build rows: each row = one month of one year
+  let rows=[];
+  let runningBal=A.ob;
+
+  // Also collect expenditure by year-month (use date)
+  // Group expenditure by year+month
+  const expByYM={};
+  A.expenditure.forEach(e=>{
+    const d=new Date(e.date);
+    if(isNaN(d))return;
+    const k=`${d.getFullYear()}-${d.getMonth()+1}`;
+    expByYM[k]=(expByYM[k]||0)+e.amount;
+  });
+  const salByYM={};
+  A.salaries.forEach(s=>{
+    const k=`${s.year}-${s.month}`;
+    salByYM[k]=(salByYM[k]||0)+s.amount;
+  });
+
+  // Grand totals
+  let gTotalIncome=0,gTotalMembersInc=0,gTotalOtherInc=0,gTotalExp=0,gTotalSal=0,gMembersPaid=0;
+
+  // Year-wise sub-totals array
+  const yearTotals={};
+
+  allYears.forEach(yr=>{
+    yearTotals[yr]={income:0,membersInc:0,otherInc:0,exp:0,sal:0,paid:0};
+    for(let mo=1;mo<=12;mo++){
+      const moInc=A.income.filter(i=>i.year===yr&&i.month===mo);
+      const membersInc=moInc.filter(i=>i.category==='monthly_collection').reduce((s,i)=>s+i.amount,0);
+      const otherInc=moInc.filter(i=>i.category!=='monthly_collection').reduce((s,i)=>s+i.amount,0);
+      const totalInc=membersInc+otherInc;
+      const membersPaid=moInc.filter(i=>i.category==='monthly_collection').length;
+      const expAmt=expByYM[`${yr}-${mo}`]||0;
+      const salAmt=salByYM[`${yr}-${mo}`]||0;
+      const net=totalInc-expAmt-salAmt;
+      const openBal=runningBal;
+      runningBal+=net;
+
+      // Skip completely empty rows (no income, no exp, no salary)
+      if(totalInc===0&&expAmt===0&&salAmt===0) continue;
+
+      rows.push({yr,mo,membersInc,otherInc,totalInc,membersPaid,expAmt,salAmt,net,openBal,closeBal:runningBal});
+
+      yearTotals[yr].income+=totalInc;
+      yearTotals[yr].membersInc+=membersInc;
+      yearTotals[yr].otherInc+=otherInc;
+      yearTotals[yr].exp+=expAmt;
+      yearTotals[yr].sal+=salAmt;
+      yearTotals[yr].paid+=membersPaid;
+
+      gTotalIncome+=totalInc;
+      gTotalMembersInc+=membersInc;
+      gTotalOtherInc+=otherInc;
+      gTotalExp+=expAmt;
+      gTotalSal+=salAmt;
+      gMembersPaid+=membersPaid;
+    }
+  });
+
+  const gNet=gTotalIncome-gTotalExp-gTotalSal;
+  const finalBal=A.ob+gNet;
+
+  // KPI strip
+  let html=`
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px;">
+    <div class="stat-card sc-gold"><div class="sc-icon">🏦</div><div class="sc-val">${fmtRs(A.ob)}</div><div class="sc-lbl">Opening Balance</div></div>
+    <div class="stat-card sc-teal"><div class="sc-icon">📥</div><div class="sc-val">${fmtRs(gTotalIncome)}</div><div class="sc-lbl">Total Income</div></div>
+    <div class="stat-card sc-blue"><div class="sc-icon">👥</div><div class="sc-val">${fmtRs(gTotalMembersInc)}</div><div class="sc-lbl">Members Collection</div></div>
+    <div class="stat-card sc-red"><div class="sc-icon">📤</div><div class="sc-val">${fmtRs(gTotalExp)}</div><div class="sc-lbl">Expenditure</div></div>
+    <div class="stat-card sc-purple"><div class="sc-icon">💼</div><div class="sc-val">${fmtRs(gTotalSal)}</div><div class="sc-lbl">Salary Paid</div></div>
+    <div class="stat-card ${finalBal>=0?'sc-green':'sc-red'}"><div class="sc-icon">💰</div><div class="sc-val">${fmtRs(finalBal)}</div><div class="sc-lbl">Current Balance</div></div>
+  </div>
+
+  <div class="rpt-section-title">📊 Month-wise Summary — All Years (Single Table)</div>
+  <div class="table-wrap"><table>
+    <thead>
+      <tr style="background:#0a3525;">
+        <th rowspan="2" style="text-align:center;vertical-align:middle;">#</th>
+        <th rowspan="2" style="text-align:center;vertical-align:middle;">Year</th>
+        <th rowspan="2" style="text-align:center;vertical-align:middle;">Month</th>
+        <th colspan="3" style="text-align:center;background:#1a6b4a;border-bottom:1px solid rgba(255,255,255,.3);">📥 Income</th>
+        <th rowspan="2" style="text-align:center;vertical-align:middle;background:#8e44ad;">💼 Salary</th>
+        <th rowspan="2" style="text-align:center;vertical-align:middle;background:#922b21;">📤 Expenditure</th>
+        <th rowspan="2" style="text-align:center;vertical-align:middle;background:#0b5345;">Net</th>
+        <th rowspan="2" style="text-align:center;vertical-align:middle;background:#6e4c1e;">Closing Balance</th>
+      </tr>
+      <tr style="background:#1a6b4a;">
+        <th style="text-align:center;font-size:0.65rem;">Members</th>
+        <th style="text-align:center;font-size:0.65rem;">Other</th>
+        <th style="text-align:center;font-size:0.65rem;">Total</th>
+      </tr>
+    </thead>
+    <tbody>`;
+
+  let rowNum=1;
+  let lastYr=null;
+  let yearStartIdx={};
+
+  rows.forEach((r,idx)=>{
+    const isNewYr=r.yr!==lastYr;
+    if(isNewYr) yearStartIdx[r.yr]=idx;
+    lastYr=r.yr;
+
+    const netColor=r.net>=0?'td-green':'td-red';
+    const balColor=r.closeBal>=0?'td-green':'td-red';
+    html+=`<tr style="${isNewYr?'border-top:2px solid var(--gold);':''}background:${r.totalInc>0&&r.expAmt===0&&r.salAmt===0?'#f0fff4':r.totalInc===0?'#fff8f8':'#fff'}">
+      <td style="text-align:center;color:#888;font-size:0.7rem;">${rowNum++}</td>
+      <td style="text-align:center;font-weight:800;color:var(--green);font-size:0.8rem;">${isNewYr?r.yr:''}</td>
+      <td style="font-weight:700;">${MO[r.mo]}</td>
+      <td style="text-align:right;" class="${r.membersInc?'td-green':''}">${r.membersInc?fmtRs(r.membersInc):'—'}</td>
+      <td style="text-align:right;" class="${r.otherInc?'td-green':''}">${r.otherInc?fmtRs(r.otherInc):'—'}</td>
+      <td style="text-align:right;font-weight:700;" class="td-green">${fmtRs(r.totalInc)}</td>
+      <td style="text-align:right;" class="${r.salAmt?'td-red':''}">${r.salAmt?fmtRs(r.salAmt):'—'}</td>
+      <td style="text-align:right;" class="${r.expAmt?'td-red':''}">${r.expAmt?fmtRs(r.expAmt):'—'}</td>
+      <td style="text-align:right;font-weight:700;" class="${netColor}">${r.net>=0?'+':''}${fmtRs(r.net)}</td>
+      <td style="text-align:right;font-weight:800;" class="${balColor}">${fmtRs(r.closeBal)}</td>
+    </tr>`;
+  });
+
+  // Year sub-total rows
+  html+=`</tbody><tfoot>`;
+
+  // Per-year subtotals
+  allYears.forEach(yr=>{
+    const yt=yearTotals[yr];
+    const yrNet=yt.income-yt.exp-yt.sal;
+    html+=`<tr style="background:linear-gradient(90deg,rgba(15,74,50,.08),rgba(15,74,50,.04));border-top:1.5px solid var(--green2);">
+      <td colspan="2" class="fw-bold text-right" style="color:var(--green);font-size:0.75rem;">📅 ${yr} Total</td>
+      <td></td>
+      <td style="text-align:right;" class="td-green fw-bold">${fmtRs(yt.membersInc)}</td>
+      <td style="text-align:right;" class="td-green fw-bold">${fmtRs(yt.otherInc)}</td>
+      <td style="text-align:right;" class="td-green fw-bold">${fmtRs(yt.income)}</td>
+      <td style="text-align:right;" class="td-red fw-bold">${fmtRs(yt.sal)}</td>
+      <td style="text-align:right;" class="td-red fw-bold">${fmtRs(yt.exp)}</td>
+      <td style="text-align:right;font-weight:800;" class="${yrNet>=0?'td-green':'td-red'}">${yrNet>=0?'+':''}${fmtRs(yrNet)}</td>
+      <td></td>
+    </tr>`;
+  });
+
+  // Grand total row
+  html+=`<tr style="background:linear-gradient(90deg,var(--green),var(--green2));border-top:3px solid var(--gold);">
+    <td colspan="3" style="color:#fff;font-weight:800;font-size:0.88rem;text-align:center;">🏆 GRAND TOTAL</td>
+    <td style="text-align:right;color:#7fffb5;font-weight:800;">${fmtRs(gTotalMembersInc)}</td>
+    <td style="text-align:right;color:#7fffb5;font-weight:800;">${fmtRs(gTotalOtherInc)}</td>
+    <td style="text-align:right;color:#fff;font-weight:800;font-size:0.9rem;">${fmtRs(gTotalIncome)}</td>
+    <td style="text-align:right;color:#ffb3b3;font-weight:800;">${fmtRs(gTotalSal)}</td>
+    <td style="text-align:right;color:#ffb3b3;font-weight:800;">${fmtRs(gTotalExp)}</td>
+    <td style="text-align:right;font-weight:800;font-size:0.9rem;color:${gNet>=0?'#7fffb5':'#ff7675'};">${gNet>=0?'+':''}${fmtRs(gNet)}</td>
+    <td style="text-align:right;font-weight:800;font-size:0.9rem;color:${finalBal>=0?'#ffd700':'#ff7675'};">${fmtRs(finalBal)}</td>
+  </tr>
+  <tr style="background:rgba(201,168,76,.15);">
+    <td colspan="9" style="font-size:0.72rem;color:#888;padding:6px 10px;">
+      Opening Balance: <strong style="color:var(--green);">${fmtRs(A.ob)}</strong> &nbsp;|&nbsp;
+      Total Income: <strong style="color:var(--green2);">${fmtRs(gTotalIncome)}</strong> &nbsp;|&nbsp;
+      Total Outflow: <strong style="color:var(--red);">${fmtRs(gTotalExp+gTotalSal)}</strong> &nbsp;|&nbsp;
+      Closing Balance: <strong style="color:${finalBal>=0?'var(--green)':'var(--red)'};">${fmtRs(finalBal)}</strong>
+    </td>
+    <td></td>
+  </tr>
+  </tfoot></table></div>`;
+
+  return html;
+}
+
+function printReport(){
+  const c=document.getElementById('rpt-printable');
+  if(!c){alert('Generate a report first.');return;}
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Bilal Masjid Report</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+  body{font-family:'Inter',sans-serif;padding:20px;color:#000;max-width:1100px;margin:0 auto;}
+  table{width:100%;border-collapse:collapse;font-size:9pt;margin-bottom:14px;}
+  th{background:#1a6b4a;color:#fff;padding:7px 8px;text-align:left;font-weight:700;}
+  td{border:1px solid #ddd;padding:5px 8px;}
+  thead tr{background:#1a6b4a;}
+  tfoot tr{background:#f0f7f3;font-weight:700;border-top:2px solid #1a6b4a;}
+  tbody tr:nth-child(even){background:#f9f9f9;}
+  .stat-card{display:inline-block;border-radius:8px;padding:10px 14px;margin:4px;color:#fff;text-align:center;min-width:120px;}
+  .sc-green{background:#0f4a32;}.sc-red{background:#c0392b;}.sc-teal{background:#0b5345;}.sc-gold{background:#6e4c1e;}.sc-purple{background:#2d1b5e;}.sc-blue{background:#1a4a7a;}
+  .sc-val{font-size:11pt;font-weight:800;}.sc-lbl{font-size:6.5pt;opacity:.8;text-transform:uppercase;margin-top:2px;}
+  .td-green{color:#0f4a32;font-weight:700;}.td-red{color:#c0392b;font-weight:700;}.td-gold{color:#6e4c1e;}
+  .badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:7.5pt;font-weight:700;}
+  .bdg-green{background:#d4edda;color:#155724;}.bdg-red{background:#f8d7da;color:#721c24;}.bdg-blue{background:#cce5ff;color:#004085;}.bdg-gold{background:#fff3cd;color:#856404;}
+  .rpt-section-title{background:#1a6b4a;color:#fff;padding:7px 12px;border-radius:6px;font-size:9.5pt;font-weight:800;margin:12px 0 8px;}
+  .mo-block{border:1.5px solid #ddd;border-radius:8px;margin-bottom:12px;page-break-inside:avoid;}
+  .mo-block-head{background:#0f4a32;color:#fff;padding:8px 12px;font-size:9pt;font-weight:800;display:flex;justify-content:space-between;}
+  .month-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px;background:#f9f9f9;}
+  .month-cell{border-radius:6px;padding:4px 2px;text-align:center;font-size:7pt;border:1.5px solid;font-weight:700;line-height:1.4;}
+  .mc-paid{background:#d4edda;border-color:#28a745;color:#155724;}.mc-unpaid{background:#f8d7da;border-color:#dc3545;color:#721c24;}.mc-future{background:#eee;border-color:#ccc;color:#aaa;}
+  .fw-bold{font-weight:700;}.text-right{text-align:right;}.text-sm{font-size:8pt;}.text-muted{color:#888;}.text-center{text-align:center;}
+  @media print{body{padding:8px;}.mo-block{page-break-inside:avoid;}}
+  </style></head><body>${c.innerHTML}</body></html>`);
+  w.document.close();setTimeout(()=>w.print(),800);
+}
+
+function printFullReport(){
+  // Quick overall report for topbar button
+  document.getElementById('rpt-output').innerHTML='';
+  setReportType('overall');
+  document.querySelectorAll('.report-tab').forEach(b=>b.classList.remove('active'));
+  goTab('reports');
+  setTimeout(()=>{genReport();setTimeout(printReport,400);},200);
+}
+
+// =============================================
+// IMPORT / EXPORT
+// =============================================
+function exportJSON(){
+  const blob=new Blob([JSON.stringify(A,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`BilalMasjid_Backup_${new Date().toISOString().slice(0,10)}.json`;a.click();
+}
+
+function exportCSV(){
+  let csv='Type,Date,Category,Member,Month,Year,Amount,Note\n';
+  A.income.forEach(i=>{const m=A.members.find(x=>x.id===i.memberId);csv+=`Income,"${i.date}","${CAT_INC[i.category]||i.category}","${m?m.name:''}","${MO[i.month]||''}","${i.year||''}","${i.amount}","${i.note||''}"\n`;});
+  A.expenditure.forEach(e=>{csv+=`Expenditure,"${e.date}","${CAT_EXP[e.category]||e.category}","${e.vendor||''}","","","${e.amount}","${e.note||''}"\n`;});
+  A.salaries.forEach(s=>{csv+=`Salary,"${s.date}","Imam Salary","","${MO[s.month]}","${s.year}","${s.amount}","${s.note||''}"\n`;});
+  const blob=new Blob([csv],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=`BilalMasjid_${new Date().toISOString().slice(0,10)}.csv`;a.click();
+}
+
+function importJSON(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{
+      const d=JSON.parse(ev.target.result);
+      if(typeof d.ob==='undefined'||!Array.isArray(d.members))throw new Error('Invalid format');
+      if(confirm('⚠️ Import will REPLACE all current data. Proceed?')){
+        A=d;if(!A.income)A.income=[];if(!A.expenditure)A.expenditure=[];if(!A.obNote)A.obNote='';
+        if(!A._iid)A._iid=1;if(!A._eid)A._eid=1;
+        save();init();showN('imp-notif','✅ Data imported successfully','s');
+      }
+    }catch{showN('imp-notif','❌ Invalid JSON file','e');}
+  };
+  r.readAsText(f);e.target.value='';
+}
+
+function importCSV(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    try{
+      const lines=ev.target.result.split('\n').slice(1).filter(l=>l.trim());
+      let count=0;
+      lines.forEach(line=>{
+        const cols=line.match(/(".*?"|[^,]+)(?=,|$)/g)||[];
+        const cl=c=>(c||'').replace(/^"|"$/g,'').trim();
+        const type=cl(cols[0]);const date=cl(cols[1]);const cat=cl(cols[2]);
+        const mem=cl(cols[3]);const mo=cl(cols[4]);const yr=cl(cols[5]);
+        const amt=parseFloat(cl(cols[6]));const note=cl(cols[7]);
+        if(!date||isNaN(amt)||amt<=0)return;
+        if(type==='Income'){
+          const catKey=Object.entries(CAT_INC).find(([k,v])=>v.toLowerCase()===cat.toLowerCase())?.[0]||'other';
+          const memObj=A.members.find(m=>m.name.toLowerCase()===mem.toLowerCase());
+          const moNum=MO.findIndex(m=>m.toLowerCase()===mo.toLowerCase());
+          A.income.push({id:A._iid++,date,category:catKey,memberId:memObj?memObj.id:null,month:moNum>0?moNum:0,year:parseInt(yr)||0,amount:amt,note});count++;
+        } else if(type==='Expenditure'){
+          A.expenditure.push({id:A._eid++,date,category:'other',vendor:mem||'',amount:amt,note:note+' '+cat});count++;
+        }
+      });
+      save();renderAll();showN('imp-notif',`✅ Imported ${count} records from CSV`,'s');
+    }catch(err){showN('imp-notif','❌ Error: '+err.message,'e');}
+  };
+  r.readAsText(f);e.target.value='';
+}
+
+function clearAll(){
+  if(!confirm('⚠️ Delete ALL data permanently?'))return;
+  if(!confirm('Final confirmation — this cannot be undone!'))return;
+  A={ob:0,obNote:'',ratePeriods:[],members:[],income:[],expenditure:[],salaries:[],_mid:1,_iid:1,_eid:1,_sid:1,_rid:1};
+  save();init();showN('imp-notif','✅ All data cleared','s');
+}
+
+// =============================================
+// INIT ON LOAD
+// =============================================
+window.onload=init;
+</script>
+</body>
+</html>
